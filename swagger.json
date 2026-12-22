@@ -1,0 +1,784 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "API BIBLIOTEC - Sistema de Gestión Bibliotecaria",
+    "version": "1.0.0",
+    "description": "Documentación oficial de endpoints para autenticación, control de acceso, inventario, préstamos y gestión de BIBLIOTEC."
+  },
+  "servers": [
+    {
+      "url": "http://localhost:80",
+      "description": "Servidor Local / Despliegue (Puerto 80)"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    },
+    "schemas": {
+      "LoginRequest": {
+        "type": "object",
+        "required": ["login", "contrasena"],
+        "properties": {
+          "login": { "type": "string", "example": "admin_biblio" },
+          "contrasena": { "type": "string", "example": "123456" }
+        }
+      },
+      "CuentaAdmin": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "example": 1 },
+          "login": { "type": "string", "example": "admin_biblio" },
+          "nombre": { "type": "string", "example": "Administrador BIBLIOTEC" },
+          "rol": { "type": "string", "enum": ["ADMINISTRADOR", "TECNICO"], "example": "ADMINISTRADOR" }
+        }
+      },
+      "LoginResponse": {
+        "type": "object",
+        "properties": {
+          "ok": { "type": "boolean", "example": true },
+          "mensaje": { "type": "string", "example": "Inicio de sesión exitoso" },
+          "token": { "type": "string", "example": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." },
+          "usuario": { "$ref": "#/components/schemas/CuentaAdmin" }
+        }
+      },
+      "AccesoRequest": {
+        "type": "object",
+        "properties": {
+          "rfidTag": { "type": "string", "example": "RFID001" },
+          "codigoUsuario": { "type": "string", "example": "2024001" },
+          "idTemporal": { "type": "string", "example": "TEMP001" },
+          "nombre": { "type": "string", "example": "Visitante Prueba" },
+          "tipoUsuario": { "type": "string", "enum": ["ALUMNO", "DOCENTE", "PERSONAL", "VISITANTE"], "example": "ALUMNO" },
+          "carreraArea": { "type": "string", "example": "Sistemas" },
+          "motivo": { "type": "string", "example": "Estudio" }
+        }
+      },
+      "Acceso": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "example": 1 },
+          "rfidTag": { "type": "string", "example": "RFID001" },
+          "codigoUsuario": { "type": "string", "example": "2024001" },
+          "nombre": { "type": "string", "example": "Prueba" },
+          "tipoUsuario": { "type": "string", "example": "ALUMNO" },
+          "carreraArea": { "type": "string", "example": "Sistemas" },
+          "motivo": { "type": "string", "example": "Estudio" },
+          "fechaEntrada": { "type": "string", "example": "2026-12-13T10:00:00.000Z" },
+          "fechaSalida": { "type": "string", "example": "2026-12-13T10:04:00.000Z" },
+          "tiempoEstancia": { "type": "integer", "example": 4 }
+        }
+      },
+      "Usuario": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "example": 1 },
+          "codigoUsuario": { "type": "string", "example": "2024001" },
+          "rfidTag": { "type": "string", "example": "RFID001" },
+          "nombre": { "type": "string", "example": "Prueba Actualizada" },
+          "tipoUsuario": { "type": "string", "enum": ["ALUMNO", "DOCENTE", "PERSONAL", "VISITANTE"], "example": "ALUMNO" },
+          "carreraArea": { "type": "string", "example": "Sistemas" },
+          "estadoUsuario": { "type": "string", "enum": ["ACTIVO", "SUSPENDIDO", "BAJA", "INSCRITO"], "example": "ACTIVO" },
+          "creadoEn": { "type": "string", "example": "2026-12-12T23:39:34.081Z" },
+          "actualizadoEn": { "type": "string", "example": "2026-12-13T05:57:38.615Z" }
+        }
+      },
+      "ActualizarUsuarioRequest": {
+        "type": "object",
+        "properties": {
+          "rfidTag": { "type": "string", "example": "RFID001" },
+          "nombre": { "type": "string", "example": "Prueba Actualizada" },
+          "tipoUsuario": { "type": "string", "enum": ["ALUMNO", "DOCENTE", "PERSONAL", "VISITANTE"], "example": "ALUMNO" },
+          "carreraArea": { "type": "string", "example": "Sistemas" },
+          "estadoUsuario": { "type": "string", "enum": ["ACTIVO", "SUSPENDIDO", "BAJA", "INSCRITO"], "example": "ACTIVO" }
+        }
+      },
+      "CambiarEstadoRequest": {
+        "type": "object",
+        "required": ["estadoUsuario"],
+        "properties": {
+          "estadoUsuario": { "type": "string", "enum": ["ACTIVO", "SUSPENDIDO", "BAJA", "INSCRITO"], "example": "SUSPENDIDO" }
+        }
+      },
+      "Libro": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "example": 1 },
+          "rfidTag": { "type": "string", "example": "LIB001" },
+          "titulo": { "type": "string", "example": "Clean Code" },
+          "autor": { "type": "string", "example": "Robert C. Martin" },
+          "editorial": { "type": "string", "example": "Prentice Hall" },
+          "tipoMaterial": { "type": "string", "example": "LIBRO" },
+          "clasificacion": { "type": "string", "example": "005.1" },
+          "ejemplaresTotales": { "type": "integer", "example": 10 },
+          "ejemplaresDisponibles": { "type": "integer", "example": 10 },
+          "estadoLibro": { "type": "string", "enum": ["ACTIVO", "INACTIVO"], "example": "ACTIVO" }
+        }
+      },
+      "CrearLibroRequest": {
+        "type": "object",
+        "required": ["rfidTag", "titulo", "autor"],
+        "properties": {
+          "rfidTag": { "type": "string", "example": "LIB001" },
+          "titulo": { "type": "string", "example": "Clean Code" },
+          "autor": { "type": "string", "example": "Robert C. Martin" },
+          "editorial": { "type": "string", "example": "Prentice Hall" },
+          "tipoMaterial": { "type": "string", "example": "LIBRO" },
+          "clasificacion": { "type": "string", "example": "005.1" },
+          "ejemplaresTotales": { "type": "integer", "example": 10 }
+        }
+      },
+      "Prestamo": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "example": 2 },
+          "idPrestamo": { "type": "string", "example": "P002" },
+          "usuarioId": { "type": "integer", "example": 2 },
+          "codigoUsuario": { "type": "string", "example": "U001" },
+          "materialId": { "type": "integer", "example": 3 },
+          "rfidTagLibro": { "type": "string", "example": "RFID-LIB103" },
+          "personalBiblioteca": { "type": "string", "example": "admin" },
+          "fechaPrestamo": { "type": "string", "example": "2026-12-14T14:18:13.524Z" },
+          "fechaLimite": { "type": "string", "example": "2026-12-28T18:13:52.496Z" },
+          "tipoPrestamo": { "type": "string", "enum": ["SALA", "DOMICILIO"], "example": "DOMICILIO" },
+          "condicionesInicio": { "type": "string", "enum": ["EXCELENTE", "BUENO", "CON_DETALLES", "DANADO"], "example": "BUENO" },
+          "estadoPrestamo": { "type": "string", "enum": ["ACTIVO", "DEVUELTO", "VENCIDO"], "example": "ACTIVO" },
+          "renovacion": { "type": "integer", "example": 1 }
+        }
+      },
+      "CrearPrestamoRequest": {
+        "type": "object",
+        "required": ["codigoUsuario", "materialId"],
+        "properties": {
+          "codigoUsuario": { "type": "string", "example": "U001" },
+          "materialId": { "type": "string", "example": "LIB101" }
+        }
+      },
+      "Devolucion": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "example": 1 },
+          "idDevolucion": { "type": "string", "example": "DEV1797355466687" },
+          "prestamoId": { "type": "integer", "example": 1 },
+          "codigoUsuario": { "type": "string", "example": "U001" },
+          "fechaDevolucion": { "type": "string", "example": "2026-12-15T17:24:26.687Z" },
+          "condicionesFin": { "type": "string", "enum": ["EXCELENTE", "BUENO", "CON_DETALLES", "DANADO"], "example": "BUENO" },
+          "danio": { "type": "string", "example": "Sin dano" },
+          "diasRetraso": { "type": "integer", "example": 0 },
+          "nombreResponsable": { "type": "string", "example": null }
+        }
+      },
+      "CrearDevolucionRequest": {
+        "type": "object",
+        "required": ["idPrestamo"],
+        "properties": {
+          "idPrestamo": { "type": "string", "example": "P001" },
+          "condicionesFin": { "type": "string", "enum": ["EXCELENTE", "BUENO", "CON_DETALLES", "DANADO"], "example": "BUENO" },
+          "danio": { "type": "string", "example": "Sin dano" }
+        }
+      },
+      "RenovarPrestamoRequest": {
+        "type": "object",
+        "required": ["idPrestamo"],
+        "properties": {
+          "idPrestamo": { "type": "string", "example": "P002" }
+        }
+      },
+      "Adeudo": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "example": 1 },
+          "idAdeudo": { "type": "string", "example": "ADE1797357221325" },
+          "prestamoId": { "type": "integer", "example": 4 },
+          "usuarioId": { "type": "integer", "example": 2 },
+          "codigoUsuario": { "type": "string", "example": "U001" },
+          "carreraArea": { "type": "string", "example": "SISTEMAS" },
+          "diasAtraso": { "type": "integer", "example": 5 },
+          "sanciones": { "type": "string", "example": "MULTA POR RETRASO" },
+          "estadoAdeudo": { "type": "string", "enum": ["ACTIVO", "LIQUIDADO"], "example": "ACTIVO" },
+          "semaforoAlerta": { "type": "string", "enum": ["VERDE", "AMARILLO", "ROJO"], "example": "ROJO" },
+          "fechaVencimiento": { "type": "string", "example": "2026-12-10T18:16:46.166Z" },
+          "fechaSancion": { "type": "string", "example": "2026-12-15T17:53:41.343Z" },
+          "fechaLiquidacion": { "type": "string", "example": null },
+          "personalBiblioteca": { "type": "string", "example": null },
+          "liquidado": { "type": "boolean", "example": false }
+        }
+      },
+      "CrearAdeudoRequest": {
+        "type": "object",
+        "required": ["idPrestamo"],
+        "properties": {
+          "idPrestamo": { "type": "string", "example": "P004" },
+          "sanciones": { "type": "string", "example": "MULTA POR RETRASO" }
+        }
+      },
+      "LiquidarAdeudoRequest": {
+        "type": "object",
+        "required": ["idAdeudo"],
+        "properties": {
+          "idAdeudo": { "type": "string", "example": "ADE1797357221325" }
+        }
+      },
+      "ReporteGeneral": {
+        "type": "object",
+        "properties": {
+          "ok": { "type": "boolean", "example": true },
+          "tipo": { "type": "string", "example": "general" },
+          "resumen": {
+            "type": "object",
+            "properties": {
+              "totalPrestamos": { "type": "integer", "example": 4 },
+              "prestamosActivos": { "type": "integer", "example": 3 },
+              "prestamosDevueltos": { "type": "integer", "example": 1 },
+              "prestamosVencidos": { "type": "integer", "example": 0 },
+              "totalAdeudos": { "type": "integer", "example": 1 },
+              "adeudosActivos": { "type": "integer", "example": 0 },
+              "adeudosLiquidados": { "type": "integer", "example": 1 },
+              "semaforoVerde": { "type": "integer", "example": 1 },
+              "semaforoAmarillo": { "type": "integer", "example": 0 },
+              "semaforoRojo": { "type": "integer", "example": 0 },
+              "totalAccesos": { "type": "integer", "example": 1 },
+              "totalDevoluciones": { "type": "integer", "example": 1 },
+              "devolucionesConRetraso": { "type": "integer", "example": 0 }
+            }
+          }
+        }
+      },
+      "Solicitud": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "example": 1 },
+          "idSolicitud": { "type": "string", "example": "SOL1797370962993" },
+          "codigoUsuario": { "type": "string", "example": "U001" },
+          "personalBiblioteca": { "type": "string", "example": "MARCO" },
+          "titulo": { "type": "string", "example": "Clean Code" },
+          "autor": { "type": "string", "example": "Robert C. Martin" },
+          "carreraArea": { "type": "string", "example": "SISTEMAS" },
+          "motivo": { "type": "string", "example": "No esta en catalogo" },
+          "fechaPrestamo": { "type": "string", "example": "2026-12-15T21:42:43.007Z" },
+          "fechaActualizacion": { "type": "string", "example": null },
+          "estadoSolicitud": { "type": "string", "enum": ["PENDIENTE", "EN_TRAMITE", "APROBADA", "RECHAZADA"], "example": "PENDIENTE" },
+          "observacion": { "type": "string", "example": "Para proyecto de residencia" }
+        }
+      },
+      "CrearSolicitudRequest": {
+        "type": "object",
+        "required": ["titulo"],
+        "properties": {
+          "codigoUsuario": { "type": "string", "example": "U001" },
+          "personalBiblioteca": { "type": "string", "example": "MARCO" },
+          "titulo": { "type": "string", "example": "Clean Code" },
+          "autor": { "type": "string", "example": "Robert C. Martin" },
+          "carreraArea": { "type": "string", "example": "SISTEMAS" },
+          "motivo": { "type": "string", "example": "No esta en catalogo" },
+          "observacion": { "type": "string", "example": "Para proyecto de residencia" }
+        }
+      },
+      "ActualizarEstadoSolicitudRequest": {
+        "type": "object",
+        "required": ["estadoSolicitud"],
+        "properties": {
+          "estadoSolicitud": { "type": "string", "enum": ["PENDIENTE", "EN_TRAMITE", "APROBADA", "RECHAZADA"], "example": "APROBADA" },
+          "observacion": { "type": "string", "example": "Aprobada para compra" }
+        }
+      }
+    }
+  },
+  "paths": {
+    "/api/v1/autenticacion/login": {
+      "post": {
+        "summary": "Iniciar sesión administrativa o técnica",
+        "tags": ["Autenticación"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/LoginRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Autenticación exitosa con token JWT",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/LoginResponse" }
+              }
+            }
+          },
+          "400": { "description": "Datos incompletos" },
+          "401": { "description": "Credenciales inválidas" },
+          "403": { "description": "Cuenta suspendida o dada de baja" },
+          "404": { "description": "Cuenta no encontrada" },
+          "429": { "description": "Demasiados intentos. Intenta en 15 minutos" }
+        }
+      }
+    },
+    "/api/v1/autenticacion/perfil": {
+      "get": {
+        "summary": "Obtener datos del usuario autenticado desde el JWT",
+        "tags": ["Autenticación"],
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": { "description": "Datos del token válido" },
+          "401": { "description": "Token faltante o inválido" },
+          "404": { "description": "Cuenta no encontrada" }
+        }
+      }
+    },
+    "/api/v1/acceso": {
+      "post": {
+        "summary": "Registrar entrada o salida por RFID",
+        "description": "Si el usuario tiene un acceso abierto (fechaSalida null) registra la SALIDA y calcula tiempoEstancia en minutos. Si no tiene acceso abierto, registra la ENTRADA.",
+        "tags": ["Acceso / Bitácora"],
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/AccesoRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Salida registrada exitosamente" },
+          "201": { "description": "Entrada registrada exitosamente" },
+          "400": { "description": "Se requiere rfidTag, codigoUsuario o idTemporal" },
+          "401": { "description": "Token no proporcionado o inválido" },
+          "403": { "description": "Usuario suspendido o dado de baja" },
+          "404": { "description": "Usuario no encontrado" }
+        }
+      },
+      "get": {
+        "summary": "Consultar bitácora de accesos con filtros",
+        "tags": ["Acceso / Bitácora"],
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "codigoUsuario", "in": "query", "schema": { "type": "string" } },
+          { "name": "rfidTag", "in": "query", "schema": { "type": "string" } },
+          { "name": "tipoUsuario", "in": "query", "schema": { "type": "string", "enum": ["ALUMNO", "DOCENTE", "PERSONAL", "VISITANTE"] } },
+          { "name": "fechaInicio", "in": "query", "schema": { "type": "string", "example": "2026-12-13" } },
+          { "name": "fechaFin", "in": "query", "schema": { "type": "string", "example": "2026-12-13" } }
+        ],
+        "responses": {
+          "200": { "description": "Lista de bitácora de accesos" },
+          "401": { "description": "Token no proporcionado o inválido" }
+        }
+      }
+    },
+    "/api/v1/usuarios": {
+      "get": {
+        "summary": "Consultar usuarios con filtros",
+        "tags": ["Usuarios"],
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "codigoUsuario", "in": "query", "schema": { "type": "string" } },
+          { "name": "tipoUsuario", "in": "query", "schema": { "type": "string", "enum": ["ALUMNO", "DOCENTE", "PERSONAL", "VISITANTE"] } },
+          { "name": "estadoUsuario", "in": "query", "schema": { "type": "string", "enum": ["ACTIVO", "SUSPENDIDO", "BAJA", "INSCRITO"] } },
+          { "name": "carreraArea", "in": "query", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Lista de usuarios" },
+          "401": { "description": "Token no proporcionado o inválido" }
+        }
+      }
+    },
+    "/api/v1/usuarios/{codigoUsuario}": {
+      "put": {
+        "summary": "Actualizar datos de un usuario",
+        "tags": ["Usuarios"],
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "codigoUsuario", "in": "path", "required": true, "schema": { "type": "string", "example": "2024001" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/ActualizarUsuarioRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Usuario actualizado exitosamente" },
+          "400": { "description": "El nombre no puede estar vacío" },
+          "401": { "description": "Token no proporcionado o inválido" },
+          "404": { "description": "Usuario no encontrado" }
+        }
+      }
+    },
+    "/api/v1/usuarios/{codigoUsuario}/estado": {
+      "patch": {
+        "summary": "Cambiar solo el estado de un usuario",
+        "tags": ["Usuarios"],
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "codigoUsuario", "in": "path", "required": true, "schema": { "type": "string", "example": "2024001" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CambiarEstadoRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Estado del usuario actualizado exitosamente" },
+          "400": { "description": "El campo estadoUsuario es obligatorio" },
+          "401": { "description": "Token no proporcionado o inválido" },
+          "404": { "description": "Usuario no encontrado" }
+        }
+      }
+    },
+    "/api/v1/libros": {
+      "post": {
+        "summary": "Registrar un libro en la base de datos",
+        "tags": ["Libros"],
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CrearLibroRequest" }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Libro creado exitosamente" },
+          "400": { "description": "Campos obligatorios o vacios" },
+          "401": { "description": "Token no proporcionado o invalido" },
+          "409": { "description": "RFID duplicado o libro ya existe" }
+        }
+      },
+      "get": {
+        "summary": "Buscar libros por filtros",
+        "tags": ["Libros"],
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "titulo", "in": "query", "schema": { "type": "string" } },
+          { "name": "autor", "in": "query", "schema": { "type": "string" } },
+          { "name": "editorial", "in": "query", "schema": { "type": "string" } },
+          { "name": "tipoMaterial", "in": "query", "schema": { "type": "string" } },
+          { "name": "estadoLibro", "in": "query", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Lista de libros" },
+          "401": { "description": "Token no proporcionado o invalido" }
+        }
+      }
+    },
+    "/api/v1/libros/{id}": {
+      "put": {
+        "summary": "Modificar un libro",
+        "tags": ["Libros"],
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer", "example": 1 } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CrearLibroRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Libro actualizado exitosamente" },
+          "400": { "description": "Titulo vacio o RFID en prestamo" },
+          "401": { "description": "Token no proporcionado o invalido" },
+          "404": { "description": "Libro no encontrado" },
+          "409": { "description": "RFID duplicado" }
+        }
+      },
+      "delete": {
+        "summary": "Dar de baja un libro (baja logica a INACTIVO)",
+        "tags": ["Libros"],
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer", "example": 1 } }
+        ],
+        "responses": {
+          "200": { "description": "Libro dado de baja exitosamente" },
+          "400": { "description": "No se puede dar de baja un libro en prestamo" },
+          "401": { "description": "Token no proporcionado o invalido" },
+          "404": { "description": "Libro no encontrado" }
+        }
+      }
+    },
+    "/api/v1/prestamos": {
+      "post": {
+        "summary": "Crear un prestamo de libro",
+        "tags": ["Prestamos"],
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CrearPrestamoRequest" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Prestamo creado exitosamente",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Prestamo" }
+              }
+            }
+          },
+          "400": { "description": "Campos obligatorios o vacios" },
+          "401": { "description": "Token no proporcionado o invalido" },
+          "404": { "description": "Usuario o libro no encontrado" },
+          "409": { "description": "Usuario ya tiene 4 prestamos activos o libro no disponible" }
+        }
+      },
+      "get": {
+        "summary": "Consultar prestamos activos con filtros",
+        "tags": ["Prestamos"],
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "codigoUsuario", "in": "query", "schema": { "type": "string", "example": "U001" } }
+        ],
+        "responses": {
+          "200": { "description": "Lista de prestamos activos" },
+          "401": { "description": "Token no proporcionado o invalido" }
+        }
+      }
+    },
+    "/api/v1/devoluciones": {
+      "post": {
+        "summary": "Registrar devolucion de un prestamo",
+        "tags": ["Devoluciones"],
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CrearDevolucionRequest" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Devolucion registrada exitosamente",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Devolucion" }
+              }
+            }
+          },
+          "400": { "description": "El campo idPrestamo es obligatorio" },
+          "401": { "description": "Token no proporcionado o invalido" },
+          "404": { "description": "Prestamo no encontrado" },
+          "409": { "description": "El prestamo ya no esta activo" }
+        }
+      }
+    },
+    "/api/v1/devoluciones/renovacion": {
+      "put": {
+        "summary": "Renovar prestamo 7 dias",
+        "tags": ["Devoluciones"],
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/RenovarPrestamoRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Prestamo renovado exitosamente",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Prestamo" }
+              }
+            }
+          },
+          "400": { "description": "El campo idPrestamo es obligatorio" },
+          "401": { "description": "Token no proporcionado o invalido" },
+          "404": { "description": "Prestamo no encontrado" },
+          "409": { "description": "El prestamo ya no esta activo" }
+        }
+      }
+    },
+    "/api/v1/adeudos": {
+      "get": {
+        "summary": "Consultar adeudos con filtros",
+        "tags": ["Adeudos"],
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "codigoUsuario", "in": "query", "schema": { "type": "string", "example": "U001" } },
+          { "name": "estadoAdeudo", "in": "query", "schema": { "type": "string", "enum": ["ACTIVO", "LIQUIDADO"] } },
+          { "name": "semaforoAlerta", "in": "query", "schema": { "type": "string", "enum": ["VERDE", "AMARILLO", "ROJO"] } }
+        ],
+        "responses": {
+          "200": { "description": "Lista de adeudos" },
+          "401": { "description": "Token no proporcionado o invalido" }
+        }
+      },
+      "post": {
+        "summary": "Generar adeudo por prestamo vencido",
+        "tags": ["Adeudos"],
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CrearAdeudoRequest" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Adeudo generado exitosamente",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Adeudo" }
+              }
+            }
+          },
+          "400": { "description": "El campo idPrestamo es obligatorio" },
+          "401": { "description": "Token no proporcionado o invalido" },
+          "404": { "description": "Prestamo no encontrado" },
+          "409": { "description": "Prestamo sin retraso o adeudo duplicado" }
+        }
+      }
+    },
+    "/api/v1/adeudos/liquidar": {
+      "put": {
+        "summary": "Liquidar un adeudo",
+        "tags": ["Adeudos"],
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/LiquidarAdeudoRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Adeudo liquidado exitosamente",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Adeudo" }
+              }
+            }
+          },
+          "400": { "description": "El campo idAdeudo es obligatorio" },
+          "401": { "description": "Token no proporcionado o invalido" },
+          "404": { "description": "Adeudo no encontrado" },
+          "409": { "description": "El adeudo ya esta liquidado" }
+        }
+      }
+    },
+    "/api/v1/reportes": {
+      "get": {
+        "summary": "Obtener reporte general o por tipo",
+        "tags": ["Reportes"],
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "tipo", "in": "query", "schema": { "type": "string", "enum": ["general", "prestamos", "adeudos", "accesos", "devoluciones"], "example": "general" } },
+          { "name": "fechaInicio", "in": "query", "schema": { "type": "string", "example": "2026-12-01" } },
+          { "name": "fechaFin", "in": "query", "schema": { "type": "string", "example": "2026-12-31" } },
+          { "name": "codigoUsuario", "in": "query", "schema": { "type": "string", "example": "U001" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Reporte generado exitosamente",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ReporteGeneral" }
+              }
+            }
+          },
+          "401": { "description": "Token no proporcionado o invalido" },
+          "403": { "description": "Rol no autorizado" }
+        }
+      }
+    },
+    "/api/v1/solicitudes": {
+      "post": {
+        "summary": "Crear una solicitud de material",
+        "tags": ["Solicitudes"],
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CrearSolicitudRequest" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Solicitud creada exitosamente",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Solicitud" }
+              }
+            }
+          },
+          "400": { "description": "El campo titulo es obligatorio" },
+          "401": { "description": "Token no proporcionado o invalido" }
+        }
+      },
+      "get": {
+        "summary": "Listar solicitudes con filtros",
+        "tags": ["Solicitudes"],
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "codigoUsuario", "in": "query", "schema": { "type": "string", "example": "U001" } },
+          { "name": "estadoSolicitud", "in": "query", "schema": { "type": "string", "enum": ["PENDIENTE", "EN_TRAMITE", "APROBADA", "RECHAZADA"] } },
+          { "name": "carreraArea", "in": "query", "schema": { "type": "string", "example": "SISTEMAS" } },
+          { "name": "titulo", "in": "query", "schema": { "type": "string", "example": "Clean Code" } }
+        ],
+        "responses": {
+          "200": { "description": "Lista de solicitudes" },
+          "401": { "description": "Token no proporcionado o invalido" }
+        }
+      }
+    },
+    "/api/v1/solicitudes/{idSolicitud}/estado": {
+      "patch": {
+        "summary": "Cambiar estado de una solicitud",
+        "tags": ["Solicitudes"],
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "idSolicitud", "in": "path", "required": true, "schema": { "type": "string", "example": "SOL1797370962993" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/ActualizarEstadoSolicitudRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Estado de solicitud actualizado exitosamente",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Solicitud" }
+              }
+            }
+          },
+          "400": { "description": "Estado de solicitud no valido" },
+          "401": { "description": "Token no proporcionado o invalido" },
+          "404": { "description": "Solicitud no encontrada" }
+        }
+      }
+    }
+  }
+}

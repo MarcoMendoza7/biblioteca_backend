@@ -1,0 +1,199 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum RolAdministrativo {
+  ADMINISTRADOR
+  TECNICO
+}
+
+enum TipoUsuario {
+  ALUMNO
+  DOCENTE
+  PERSONAL
+  VISITANTE
+}
+
+enum EstadoUsuario {
+  ACTIVO
+  SUSPENDIDO
+  BAJA
+  INSCRITO
+}
+
+enum TipoPrestamo {
+  SALA
+  DOMICILIO
+}
+
+enum EstadoPrestamo {
+  ACTIVO
+  DEVUELTO
+  VENCIDO
+}
+
+enum CondicionMaterial {
+  EXCELENTE
+  BUENO
+  CON_DETALLES
+  DANADO
+}
+
+enum EstadoMaterial {
+  ACTIVO
+  INACTIVO
+}
+
+enum EstadoSolicitud {
+  PENDIENTE
+  EN_TRAMITE
+  APROBADA
+  RECHAZADA
+}
+
+enum SemaforoAlerta {
+  VERDE
+  AMARILLO
+  ROJO
+}
+
+enum EstadoAdeudo {
+  ACTIVO
+  LIQUIDADO
+}
+
+model CuentaAdmin {
+  id            Int               @id @default(autoincrement())
+  login         String            @unique
+  contrasena    String
+  nombre        String
+  rol           RolAdministrativo @default(TECNICO)
+  estadoUsuario EstadoUsuario     @default(ACTIVO)
+  creadoEn      DateTime          @default(now())
+  actualizadoEn DateTime          @updatedAt
+}
+
+model Usuario {
+  id              Int              @id @default(autoincrement())
+  codigoUsuario   String           @unique
+  rfidTag         String?          @unique
+  nombre          String
+  tipoUsuario     TipoUsuario
+  carreraArea     String?
+  estadoUsuario   EstadoUsuario    @default(ACTIVO)
+  creadoEn        DateTime         @default(now())
+  actualizadoEn   DateTime         @updatedAt
+  prestamos       Prestamo[]
+  sanciones       AdeudoSancion[]
+  bitacoraAccesos BitacoraAcceso[]
+}
+
+model BitacoraAcceso {
+  id            Int          @id @default(autoincrement())
+  rfidTag       String?
+  codigoUsuario String?
+  idTemporal    String?
+  nombre        String?
+  tipoUsuario   TipoUsuario?
+  carreraArea   String?
+  motivo        String?
+  fechaEntrada  DateTime     @default(now())
+  fechaSalida   DateTime?
+  tiempoEstancia Int?
+  usuario       Usuario?     @relation(fields: [codigoUsuario], references: [codigoUsuario])
+}
+
+model MaterialBibliografico {
+  id                 Int            @id @default(autoincrement())
+  materialId         String         @unique
+  rfidTagLibro       String?        @unique
+  titulo             String
+  autor              String
+  tipoMaterial       String
+  clasificacion      String?
+  editorial          String?
+  fechaPublicacion   Int?
+  isbn               String?        @unique
+  descripcion        String?
+  claveGenerada      String?
+  areaAsignada       String?
+  ubicacion          String?
+  total              Int            @default(1)
+  cantidadDisponible Int            @default(1)
+  estadoMaterial     EstadoMaterial @default(ACTIVO)
+  creadoEn           DateTime       @default(now())
+  actualizadoEn      DateTime       @updatedAt
+  prestamos          Prestamo[]
+}
+
+model Prestamo {
+  id                Int                   @id @default(autoincrement())
+  idPrestamo        String                @unique
+  usuarioId         Int
+  codigoUsuario     String
+  materialId        Int
+  rfidTagLibro      String?
+  personalBiblioteca String
+  fechaPrestamo     DateTime              @default(now())
+  fechaLimite       DateTime
+  tipoPrestamo      TipoPrestamo
+  condicionesInicio CondicionMaterial
+  estadoPrestamo    EstadoPrestamo        @default(ACTIVO)
+  renovacion        Int                   @default(0)
+  usuario           Usuario               @relation(fields: [usuarioId], references: [id])
+  material          MaterialBibliografico @relation(fields: [materialId], references: [id])
+  devolucion        Devolucion?
+  sanciones         AdeudoSancion[]
+}
+
+model Devolucion {
+  id                Int               @id @default(autoincrement())
+  idDevolucion      String            @unique
+  prestamoId        Int               @unique
+  codigoUsuario     String
+  fechaDevolucion   DateTime          @default(now())
+  condicionesFin    CondicionMaterial
+  danio             String?
+  diasRetraso       Int               @default(0)
+  nombreResponsable String?
+  prestamo          Prestamo          @relation(fields: [prestamoId], references: [id])
+}
+
+model AdeudoSancion {
+  id                 Int            @id @default(autoincrement())
+  idAdeudo           String         @unique
+  prestamoId         Int
+  usuarioId          Int
+  codigoUsuario      String
+  carreraArea        String?
+  diasAtraso         Int            @default(0)
+  sanciones          String
+  estadoAdeudo       EstadoAdeudo   @default(ACTIVO)
+  semaforoAlerta     SemaforoAlerta
+  fechaVencimiento   DateTime?
+  fechaSancion       DateTime       @default(now())
+  fechaLiquidacion   DateTime?
+  personalBiblioteca String?
+  liquidado          Boolean        @default(false)
+  prestamo           Prestamo       @relation(fields: [prestamoId], references: [id])
+  usuario            Usuario        @relation(fields: [usuarioId], references: [id])
+}
+
+model SolicitudMaterial {
+  id                 Int             @id @default(autoincrement())
+  idSolicitud        String          @unique
+  codigoUsuario      String?
+  personalBiblioteca String?
+  titulo             String
+  autor              String?
+  carreraArea        String?
+  motivo             String?
+  fechaPrestamo      DateTime        @default(now())
+  fechaActualizacion DateTime?
+  estadoSolicitud    EstadoSolicitud @default(PENDIENTE)
+  observacion        String?
+}

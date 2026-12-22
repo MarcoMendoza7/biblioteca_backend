@@ -1,0 +1,11 @@
+$kind: http-request
+url: http://localhost/api/v1/autenticacion/login
+method: POST
+body:
+  type: json
+  content: |-
+    {
+      "login": "admin",
+      "contrasena": "admin123"
+    }
+order: 1000
