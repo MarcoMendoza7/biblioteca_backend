@@ -24,6 +24,10 @@ const registrarAcceso = async (req, res, next) => {
       usuario = await prisma.usuario.findUnique({ where: { codigoUsuario: codigoLimpio } });
     }
 
+    if (!usuario && temporalLimpio === '') {
+      return res.status(404).json({ ok: false, error: 'Usuario no encontrado con el rfidTag o codigoUsuario proporcionado' });
+    }
+
     if (usuario && (usuario.estadoUsuario === 'SUSPENDIDO' || usuario.estadoUsuario === 'BAJA')) {
       return res.status(403).json({ ok: false, error: 'Usuario suspendido o dado de baja' });
     }

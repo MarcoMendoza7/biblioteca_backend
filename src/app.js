@@ -55,6 +55,21 @@ app.use("/api/v1/reportes", reportesRoutes);
 const solicitudesRoutes = require("./routes/v1/solicitudes.routes");
 app.use("/api/v1/solicitudes", solicitudesRoutes);
 
+const donacionesRoutes = require("./routes/v1/donaciones.routes");
+app.use("/api/v1/donaciones", donacionesRoutes);
+
+const inventarioRoutes = require("./routes/v1/inventario.routes");
+app.use("/api/v1/inventario", inventarioRoutes);
+
+const actividadesRoutes = require("./routes/v1/actividades.routes");
+app.use("/api/v1/actividades", actividadesRoutes);
+
+const dashboardRoutes = require("./routes/v1/dashboard.routes");
+app.use("/api/v1/dashboard", dashboardRoutes);
+
+const cuentasRoutes = require("./routes/v1/cuentas.routes");
+app.use("/api/v1/cuentas", cuentasRoutes);
+
 app.use((req, res) => {
   return res.status(404).json({ ok: false, error: 'Ruta no encontrada' });
 });

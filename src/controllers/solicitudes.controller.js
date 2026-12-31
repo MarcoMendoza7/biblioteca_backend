@@ -5,28 +5,59 @@ const limpiar = (valor) => {
   return valor.trim().replace(/\s+/g, " ");
 };
 
+const ESTADOS = {
+  PENDIENTE: "PENDIENTE",
+  EN_TRAMITE: "EN_TRAMITE",
+  EN_REVISION: "EN_TRAMITE",
+  APROBADA: "APROBADA",
+  RECHAZADA: "RECHAZADA",
+  ATENDIDA: "ATENDIDA"
+};
+
 const crearSolicitud = async (req, res) => {
   try {
-    const codigoUsuario = limpiar(req.body.codigoUsuario);
+    const usuarioId = Number(req.body.usuarioId) || null;
+    const codigoUsuario = limpiar(req.body.matriculaSolicitante || req.body.codigoUsuario);
+    const nombreSolicitante = limpiar(req.body.nombreSolicitante);
     const personalBiblioteca = limpiar(req.body.personalBiblioteca);
-    const titulo = limpiar(req.body.titulo);
+    const titulo = limpiar(req.body.tituloSolicitado || req.body.titulo);
     const autor = limpiar(req.body.autor);
-    const carreraArea = limpiar(req.body.carreraArea);
+    const carreraArea = limpiar(req.body.carreraAreaSolicitante || req.body.carreraArea);
     const motivo = limpiar(req.body.motivo);
-    const observacion = limpiar(req.body.observacion);
+    const observacion = limpiar(req.body.observaciones || req.body.observacion);
     if (!titulo) {
       return res.status(400).json({ ok: false, error: "El campo titulo es obligatorio" });
     }
-    const idSolicitud = "SOL" + Date.now();
+    if (!autor) {
+      return res.status(400).json({ ok: false, error: "El campo autor es obligatorio" });
+    }
+    if (!motivo) {
+      return res.status(400).json({ ok: false, error: "El campo motivo es obligatorio" });
+    }
+    let usuario = null;
+    if (usuarioId) {
+      usuario = await db.usuario.findUnique({ where: { id: usuarioId } });
+    } else if (codigoUsuario) {
+      usuario = await db.usuario.findUnique({ where: { codigoUsuario } });
+    }
+    if ((usuarioId || codigoUsuario) && !usuario) {
+      return res.status(404).json({ ok: false, error: "Usuario solicitante no encontrado" });
+    }
+    const nombreCompleto = usuario
+      ? [usuario.nombre, usuario.apellido1, usuario.apellido2].filter(Boolean).join(" ")
+      : nombreSolicitante;
+    const idSolicitud = "SOL-" + Date.now();
     const solicitud = await db.solicitudMaterial.create({
       data: {
         idSolicitud,
-        codigoUsuario: codigoUsuario || null,
+        usuarioId: usuario ? usuario.id : null,
+        codigoUsuario: usuario ? usuario.codigoUsuario : codigoUsuario || null,
+        nombreSolicitante: nombreCompleto || null,
         personalBiblioteca: personalBiblioteca || null,
         titulo,
-        autor: autor || null,
-        carreraArea: carreraArea || null,
-        motivo: motivo || null,
+        autor,
+        carreraArea: carreraArea || (usuario ? usuario.carreraArea : null),
+        motivo,
         estadoSolicitud: "PENDIENTE",
         observacion: observacion || null
       }
@@ -41,7 +72,7 @@ const listarSolicitudes = async (req, res) => {
   try {
     const where = {};
     if (req.query.codigoUsuario) where.codigoUsuario = limpiar(req.query.codigoUsuario);
-    if (req.query.estadoSolicitud) where.estadoSolicitud = limpiar(req.query.estadoSolicitud);
+    if (req.query.estadoSolicitud) where.estadoSolicitud = ESTADOS[limpiar(req.query.estadoSolicitud)] || limpiar(req.query.estadoSolicitud);
     if (req.query.carreraArea) where.carreraArea = limpiar(req.query.carreraArea);
     if (req.query.titulo) where.titulo = { contains: limpiar(req.query.titulo), mode: "insensitive" };
     const solicitudes = await db.solicitudMaterial.findMany({
@@ -57,13 +88,13 @@ const listarSolicitudes = async (req, res) => {
 const actualizarEstadoSolicitud = async (req, res) => {
   try {
     const idSolicitud = limpiar(req.params.idSolicitud);
-    const estadoSolicitud = limpiar(req.body.estadoSolicitud);
-    const observacion = limpiar(req.body.observacion);
-    const estadosValidos = ["PENDIENTE", "EN_TRAMITE", "APROBADA", "RECHAZADA"];
-    if (!estadoSolicitud) {
+    const estadoRecibido = limpiar(req.body.estadoSolicitud || req.body.estado);
+    const observacion = limpiar(req.body.observaciones || req.body.observacion);
+    if (!estadoRecibido) {
       return res.status(400).json({ ok: false, error: "El campo estadoSolicitud es obligatorio" });
     }
-    if (!estadosValidos.includes(estadoSolicitud)) {
+    const estadoSolicitud = ESTADOS[estadoRecibido];
+    if (!estadoSolicitud) {
       return res.status(400).json({ ok: false, error: "Estado de solicitud no valido" });
     }
     const existente = await db.solicitudMaterial.findUnique({ where: { idSolicitud } });

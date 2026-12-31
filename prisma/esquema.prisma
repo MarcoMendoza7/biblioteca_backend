@@ -15,14 +15,22 @@ enum TipoUsuario {
   ALUMNO
   DOCENTE
   PERSONAL
+  ADMINISTRATIVO
   VISITANTE
 }
 
 enum EstadoUsuario {
   ACTIVO
+  INACTIVO
   SUSPENDIDO
   BAJA
   INSCRITO
+}
+
+enum TipoMovimientoUsuario {
+  REGISTRO
+  EDICION
+  ESTADO
 }
 
 enum TipoPrestamo {
@@ -34,6 +42,7 @@ enum EstadoPrestamo {
   ACTIVO
   DEVUELTO
   VENCIDO
+  CANCELADO
 }
 
 enum CondicionMaterial {
@@ -48,11 +57,27 @@ enum EstadoMaterial {
   INACTIVO
 }
 
+enum EstadoEjemplar {
+  DISPONIBLE
+  PRESTADO
+  EN_REPARACION
+  EXTRAVIADO
+  DADO_DE_BAJA
+}
+
+enum TipoMovimientoCatalogo {
+  REGISTRO
+  EDICION
+  DESACTIVACION
+  REACTIVACION
+}
+
 enum EstadoSolicitud {
   PENDIENTE
   EN_TRAMITE
   APROBADA
   RECHAZADA
+  ATENDIDA
 }
 
 enum SemaforoAlerta {
@@ -73,23 +98,40 @@ model CuentaAdmin {
   nombre        String
   rol           RolAdministrativo @default(TECNICO)
   estadoUsuario EstadoUsuario     @default(ACTIVO)
+  permisos      Json?
   creadoEn      DateTime          @default(now())
   actualizadoEn DateTime          @updatedAt
 }
 
 model Usuario {
-  id              Int              @id @default(autoincrement())
-  codigoUsuario   String           @unique
-  rfidTag         String?          @unique
+  id              Int                @id @default(autoincrement())
+  codigoUsuario   String             @unique
+  rfidTag         String?            @unique
   nombre          String
+  apellido1       String?
+  apellido2       String?
+  semestre        Int?
+  identificador   String?            @unique
+  genero          String?
   tipoUsuario     TipoUsuario
   carreraArea     String?
-  estadoUsuario   EstadoUsuario    @default(ACTIVO)
-  creadoEn        DateTime         @default(now())
-  actualizadoEn   DateTime         @updatedAt
+  estadoUsuario   EstadoUsuario      @default(ACTIVO)
+  creadoEn        DateTime           @default(now())
+  actualizadoEn   DateTime           @updatedAt
   prestamos       Prestamo[]
   sanciones       AdeudoSancion[]
   bitacoraAccesos BitacoraAcceso[]
+  historial       HistorialUsuario[]
+}
+
+model HistorialUsuario {
+  id             Int                    @id @default(autoincrement())
+  usuarioId      Int
+  nombreUsuario  String
+  tipoMovimiento TipoMovimientoUsuario
+  descripcion    String
+  fecha          DateTime               @default(now())
+  usuario        Usuario                @relation(fields: [usuarioId], references: [id])
 }
 
 model BitacoraAcceso {
@@ -122,32 +164,46 @@ model MaterialBibliografico {
   claveGenerada      String?
   areaAsignada       String?
   ubicacion          String?
+  pasillo            String?
+  estante            String?
+  nivel              String?
+  configuracionInventario ConfiguracionInventario?
   total              Int            @default(1)
   cantidadDisponible Int            @default(1)
   estadoMaterial     EstadoMaterial @default(ACTIVO)
   creadoEn           DateTime       @default(now())
   actualizadoEn      DateTime       @updatedAt
   prestamos          Prestamo[]
+  ejemplares         EjemplarMaterial[]
+  historial          HistorialCatalogo[]
+  donaciones         Donacion[]
+  movimientosInventario   MovimientoInventario[]
 }
 
 model Prestamo {
-  id                Int                   @id @default(autoincrement())
-  idPrestamo        String                @unique
-  usuarioId         Int
-  codigoUsuario     String
-  materialId        Int
-  rfidTagLibro      String?
-  personalBiblioteca String
-  fechaPrestamo     DateTime              @default(now())
-  fechaLimite       DateTime
-  tipoPrestamo      TipoPrestamo
-  condicionesInicio CondicionMaterial
-  estadoPrestamo    EstadoPrestamo        @default(ACTIVO)
-  renovacion        Int                   @default(0)
-  usuario           Usuario               @relation(fields: [usuarioId], references: [id])
-  material          MaterialBibliografico @relation(fields: [materialId], references: [id])
-  devolucion        Devolucion?
-  sanciones         AdeudoSancion[]
+  id                            Int                   @id @default(autoincrement())
+  idPrestamo                    String                @unique
+  usuarioId                     Int
+  codigoUsuario                 String
+  materialId                    Int
+  ejemplarId                    Int?
+  codigoEjemplar                String?
+  rfidTagLibro                  String?
+  personalBiblioteca            String
+  fechaPrestamo                 DateTime              @default(now())
+  fechaLimite                   DateTime
+  tipoPrestamo                  TipoPrestamo
+  condicionesInicio             CondicionMaterial
+  estadoPrestamo                EstadoPrestamo        @default(ACTIVO)
+  renovacion                    Int                   @default(0)
+  observaciones                 String?
+  salidaVisitanteAutorizada     Boolean               @default(false)
+  responsableAutorizacionSalida String?
+  usuario                       Usuario               @relation(fields: [usuarioId], references: [id])
+  material                      MaterialBibliografico @relation(fields: [materialId], references: [id])
+  devolucion                    Devolucion?
+  sanciones                     AdeudoSancion[]
+  renovaciones                  Renovacion[]
 }
 
 model Devolucion {
@@ -186,14 +242,136 @@ model AdeudoSancion {
 model SolicitudMaterial {
   id                 Int             @id @default(autoincrement())
   idSolicitud        String          @unique
+  usuarioId          Int?
   codigoUsuario      String?
+  nombreSolicitante  String?
   personalBiblioteca String?
   titulo             String
   autor              String?
   carreraArea        String?
   motivo             String?
-  fechaPrestamo      DateTime        @default(now())
+  fechaSolicitud     DateTime        @default(now())
   fechaActualizacion DateTime?
   estadoSolicitud    EstadoSolicitud @default(PENDIENTE)
   observacion        String?
+}
+
+model EjemplarMaterial {
+  id           Int            @id @default(autoincrement())
+  materialId   Int
+  codigo       String         @unique
+  estado       EstadoEjemplar @default(DISPONIBLE)
+  pasillo      String?
+  estante      String?
+  nivel        String?
+  creadoEn     DateTime       @default(now())
+  actualizadoEn DateTime      @updatedAt
+  material     MaterialBibliografico @relation(fields: [materialId], references: [id])
+}
+
+model HistorialCatalogo {
+  id             Int                     @id @default(autoincrement())
+  materialId     Int
+  tituloMaterial String
+  claveInterna   String
+  tipoMovimiento TipoMovimientoCatalogo
+  descripcion    String
+  fecha          DateTime                @default(now())
+  material       MaterialBibliografico   @relation(fields: [materialId], references: [id])
+}
+
+model Renovacion {
+  id                Int      @id @default(autoincrement())
+  idRenovacion      String   @unique
+  prestamoId        Int
+  codigoUsuario     String
+  fechaRenovacion   DateTime @default(now())
+  fechaAnterior     DateTime
+  nuevaFecha        DateTime
+  numeroRenovacion  Int
+  nombreResponsable String?
+  observaciones     String?
+  prestamo          Prestamo @relation(fields: [prestamoId], references: [id])
+}
+
+model Donacion {
+  id                   Int                   @id @default(autoincrement())
+  estado               String                @default("Único")
+  numero               String                @default("")
+  nombreLibro          String
+  autores              Json                  @default("[]")
+  editorial            String                @default("")
+  editorial2           String                @default("")
+  anio                 String                @default("")
+  edicion              String                @default("")
+  reimpresion          String                @default("")
+  anioReimpresion      String                @default("")
+  paginas              String                @default("")
+  numeroEjemplar       String                @default("")
+  isbn                 String                @default("")
+  clave                String                @default("")
+  asignacionArea       String                @default("")
+  subarea              String                @default("")
+  carreraDonante       String                @default("")
+  donacionAdquisicion  String                @default("Donación")
+  numeroCuenta1        String                @default("")
+  alumnoPersona1       String                @default("")
+  numeroCuenta2        String                @default("")
+  alumnoPersona2       String                @default("")
+  fechaFormato         String                @default("")
+  fechaIngreso         String                @default("")
+  periodo              String                @default("")
+  folioComprobacion1   String                @default("")
+  folioComprobacion2   String                @default("")
+  idioma               String                @default("")
+  descripcion          String                @default("")
+  letraPasillo         String                @default("")
+  anaquel              String                @default("")
+  bandeja              String                @default("")
+  rightLeft            String                @default("")
+  cantidadRecibida     Int                   @default(1)
+  tipoMaterial         String                @default("Libro")
+  idMaterial           Int
+  codigosEjemplares    String[]              @default([])
+  fechaRegistro        DateTime              @default(now())
+  material             MaterialBibliografico @relation(fields: [idMaterial], references: [id])
+}
+
+model ConfiguracionInventario {
+  id                 Int                   @id @default(autoincrement())
+  materialId         Int                   @unique
+  modalidad          String                @default("Individual")
+  existencias        Json
+  fechaActualizacion DateTime              @default(now()) @updatedAt
+  material           MaterialBibliografico @relation(fields: [materialId], references: [id])
+}
+
+model MovimientoInventario {
+  id             Int                   @id @default(autoincrement())
+  materialId     Int
+  tituloMaterial String
+  tipo           String
+  cantidad       Int
+  estado         String
+  estadoAnterior String?
+  estadoNuevo    String?
+  motivo         String
+  responsable    String                @default("Administrador")
+  fecha          DateTime              @default(now())
+  material       MaterialBibliografico @relation(fields: [materialId], references: [id])
+}
+
+model ActividadRealizada {
+  id             Int      @id @default(autoincrement())
+  usuarioId      Int
+  matricula      String
+  nombreCompleto String
+  tipoActividad  String
+  descripcion    String
+  material       String?
+  fechaHora      DateTime @default(now())
+
+  @@index([usuarioId])
+  @@index([fechaHora])
+  @@map("actividades_realizadas")
 }

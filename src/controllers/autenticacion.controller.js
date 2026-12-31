@@ -26,8 +26,8 @@ const login = async (req, res, next) => {
       return res.status(404).json({ ok: false, error: 'Cuenta no encontrada' });
     }
 
-    if (usuario.estadoUsuario === 'SUSPENDIDO' || usuario.estadoUsuario === 'BAJA') {
-      return res.status(403).json({ ok: false, error: 'Cuenta suspendida o dada de baja' });
+    if (usuario.estadoUsuario !== 'ACTIVO') {
+      return res.status(403).json({ ok: false, error: 'Cuenta inactiva, suspendida o dada de baja' });
     }
 
     const contrasenaValida = await bcrypt.compare(contrasenaLimpia, usuario.contrasena);
@@ -56,7 +56,8 @@ const login = async (req, res, next) => {
         id: usuario.id,
         login: usuario.login,
         nombre: usuario.nombre,
-        rol: usuario.rol
+        rol: usuario.rol,
+        permisos: usuario.permisos
       }
     });
   } catch (error) {
@@ -73,7 +74,8 @@ const perfil = async (req, res, next) => {
         login: true,
         nombre: true,
         rol: true,
-        estadoUsuario: true
+        estadoUsuario: true,
+        permisos: true
       }
     });
 

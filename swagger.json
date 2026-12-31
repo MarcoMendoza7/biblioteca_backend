@@ -3,7 +3,7 @@
   "info": {
     "title": "API BIBLIOTEC - Sistema de Gestión Bibliotecaria",
     "version": "1.0.0",
-    "description": "Documentación oficial de endpoints para autenticación, control de acceso, inventario, préstamos y gestión de BIBLIOTEC."
+    "description": "Documentación oficial de endpoints de BIBLIOTEC: módulos originales y agregados (Donaciones, Inventario, Actividades, Dashboard y Configuración/Cuentas)."
   },
   "servers": [
     {
@@ -22,268 +22,661 @@
     "schemas": {
       "LoginRequest": {
         "type": "object",
-        "required": ["login", "contrasena"],
         "properties": {
-          "login": { "type": "string", "example": "admin_biblio" },
-          "contrasena": { "type": "string", "example": "123456" }
+          "login": {
+            "type": "string",
+            "example": "admin"
+          },
+          "contrasena": {
+            "type": "string",
+            "example": "Admin123*"
+          }
         }
       },
       "CuentaAdmin": {
         "type": "object",
         "properties": {
-          "id": { "type": "integer", "example": 1 },
-          "login": { "type": "string", "example": "admin_biblio" },
-          "nombre": { "type": "string", "example": "Administrador BIBLIOTEC" },
-          "rol": { "type": "string", "enum": ["ADMINISTRADOR", "TECNICO"], "example": "ADMINISTRADOR" }
+          "id": {
+            "type": "integer",
+            "example": 1
+          },
+          "login": {
+            "type": "string",
+            "example": "admin"
+          },
+          "nombre": {
+            "type": "string",
+            "example": "Admin Biblioteca"
+          },
+          "rol": {
+            "type": "string",
+            "example": "ADMINISTRADOR"
+          },
+          "estado": {
+            "type": "string",
+            "example": "ACTIVO"
+          },
+          "permisos": {
+            "type": "object",
+            "example": {}
+          }
         }
       },
       "LoginResponse": {
         "type": "object",
         "properties": {
-          "ok": { "type": "boolean", "example": true },
-          "mensaje": { "type": "string", "example": "Inicio de sesión exitoso" },
-          "token": { "type": "string", "example": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." },
-          "usuario": { "$ref": "#/components/schemas/CuentaAdmin" }
+          "ok": {
+            "type": "boolean",
+            "example": true
+          },
+          "mensaje": {
+            "type": "string",
+            "example": "Inicio de sesión exitoso"
+          },
+          "token": {
+            "type": "string",
+            "example": "eyJhbGciOi..."
+          }
         }
       },
       "AccesoRequest": {
         "type": "object",
         "properties": {
-          "rfidTag": { "type": "string", "example": "RFID001" },
-          "codigoUsuario": { "type": "string", "example": "2024001" },
-          "idTemporal": { "type": "string", "example": "TEMP001" },
-          "nombre": { "type": "string", "example": "Visitante Prueba" },
-          "tipoUsuario": { "type": "string", "enum": ["ALUMNO", "DOCENTE", "PERSONAL", "VISITANTE"], "example": "ALUMNO" },
-          "carreraArea": { "type": "string", "example": "Sistemas" },
-          "motivo": { "type": "string", "example": "Estudio" }
+          "rfidTag": {
+            "type": "string",
+            "example": "RFID-U001"
+          },
+          "codigoUsuario": {
+            "type": "string",
+            "example": "U001"
+          },
+          "nombre": {
+            "type": "string",
+            "example": "Marco Prueba López"
+          },
+          "tipoUsuario": {
+            "type": "string",
+            "example": "ALUMNO"
+          },
+          "carreraArea": {
+            "type": "string",
+            "example": "Ingeniería en Sistemas"
+          },
+          "motivo": {
+            "type": "string",
+            "example": "Estudio"
+          }
         }
       },
       "Acceso": {
         "type": "object",
         "properties": {
-          "id": { "type": "integer", "example": 1 },
-          "rfidTag": { "type": "string", "example": "RFID001" },
-          "codigoUsuario": { "type": "string", "example": "2024001" },
-          "nombre": { "type": "string", "example": "Prueba" },
-          "tipoUsuario": { "type": "string", "example": "ALUMNO" },
-          "carreraArea": { "type": "string", "example": "Sistemas" },
-          "motivo": { "type": "string", "example": "Estudio" },
-          "fechaEntrada": { "type": "string", "example": "2026-12-13T10:00:00.000Z" },
-          "fechaSalida": { "type": "string", "example": "2026-12-13T10:04:00.000Z" },
-          "tiempoEstancia": { "type": "integer", "example": 4 }
+          "id": {
+            "type": "integer",
+            "example": 1
+          },
+          "codigoUsuario": {
+            "type": "string",
+            "example": "U001"
+          },
+          "nombre": {
+            "type": "string",
+            "example": "Marco Prueba López"
+          },
+          "fechaEntrada": {
+            "type": "string",
+            "example": "2026-12-31T10:00:00.000Z"
+          },
+          "fechaSalida": {
+            "type": "string",
+            "example": "2026-12-31T11:00:00.000Z"
+          },
+          "tiempoEstancia": {
+            "type": "integer",
+            "example": 60
+          }
         }
       },
       "Usuario": {
         "type": "object",
         "properties": {
-          "id": { "type": "integer", "example": 1 },
-          "codigoUsuario": { "type": "string", "example": "2024001" },
-          "rfidTag": { "type": "string", "example": "RFID001" },
-          "nombre": { "type": "string", "example": "Prueba Actualizada" },
-          "tipoUsuario": { "type": "string", "enum": ["ALUMNO", "DOCENTE", "PERSONAL", "VISITANTE"], "example": "ALUMNO" },
-          "carreraArea": { "type": "string", "example": "Sistemas" },
-          "estadoUsuario": { "type": "string", "enum": ["ACTIVO", "SUSPENDIDO", "BAJA", "INSCRITO"], "example": "ACTIVO" },
-          "creadoEn": { "type": "string", "example": "2026-12-12T23:39:34.081Z" },
-          "actualizadoEn": { "type": "string", "example": "2026-12-13T05:57:38.615Z" }
+          "id": {
+            "type": "integer",
+            "example": 1
+          },
+          "codigoUsuario": {
+            "type": "string",
+            "example": "U001"
+          },
+          "rfidTag": {
+            "type": "string",
+            "example": "RFID-U001"
+          },
+          "nombre": {
+            "type": "string",
+            "example": "Marco Prueba López"
+          },
+          "tipoUsuario": {
+            "type": "string",
+            "example": "ALUMNO"
+          },
+          "carreraArea": {
+            "type": "string",
+            "example": "Ingeniería en Sistemas"
+          },
+          "estadoUsuario": {
+            "type": "string",
+            "example": "ACTIVO"
+          }
+        }
+      },
+      "CrearUsuarioRequest": {
+        "type": "object",
+        "properties": {
+          "codigoUsuario": {
+            "type": "string",
+            "example": "U001"
+          },
+          "nombre": {
+            "type": "string",
+            "example": "Marco Prueba López"
+          },
+          "tipoUsuario": {
+            "type": "string",
+            "example": "ALUMNO"
+          },
+          "carreraArea": {
+            "type": "string",
+            "example": "Ingeniería en Sistemas"
+          }
         }
       },
       "ActualizarUsuarioRequest": {
         "type": "object",
         "properties": {
-          "rfidTag": { "type": "string", "example": "RFID001" },
-          "nombre": { "type": "string", "example": "Prueba Actualizada" },
-          "tipoUsuario": { "type": "string", "enum": ["ALUMNO", "DOCENTE", "PERSONAL", "VISITANTE"], "example": "ALUMNO" },
-          "carreraArea": { "type": "string", "example": "Sistemas" },
-          "estadoUsuario": { "type": "string", "enum": ["ACTIVO", "SUSPENDIDO", "BAJA", "INSCRITO"], "example": "ACTIVO" }
+          "rfidTag": {
+            "type": "string",
+            "example": "RFID-U001"
+          },
+          "nombre": {
+            "type": "string",
+            "example": "Marco Prueba López"
+          },
+          "carreraArea": {
+            "type": "string",
+            "example": "Ingeniería en Sistemas"
+          }
         }
       },
       "CambiarEstadoRequest": {
         "type": "object",
-        "required": ["estadoUsuario"],
         "properties": {
-          "estadoUsuario": { "type": "string", "enum": ["ACTIVO", "SUSPENDIDO", "BAJA", "INSCRITO"], "example": "SUSPENDIDO" }
+          "estadoUsuario": {
+            "type": "string",
+            "example": "SUSPENDIDO"
+          }
         }
       },
       "Libro": {
         "type": "object",
         "properties": {
-          "id": { "type": "integer", "example": 1 },
-          "rfidTag": { "type": "string", "example": "LIB001" },
-          "titulo": { "type": "string", "example": "Clean Code" },
-          "autor": { "type": "string", "example": "Robert C. Martin" },
-          "editorial": { "type": "string", "example": "Prentice Hall" },
-          "tipoMaterial": { "type": "string", "example": "LIBRO" },
-          "clasificacion": { "type": "string", "example": "005.1" },
-          "ejemplaresTotales": { "type": "integer", "example": 10 },
-          "ejemplaresDisponibles": { "type": "integer", "example": 10 },
-          "estadoLibro": { "type": "string", "enum": ["ACTIVO", "INACTIVO"], "example": "ACTIVO" }
+          "id": {
+            "type": "integer",
+            "example": 1
+          },
+          "titulo": {
+            "type": "string",
+            "example": "Clean Code"
+          },
+          "autor": {
+            "type": "string",
+            "example": "Robert C. Martin"
+          },
+          "isbn": {
+            "type": "string",
+            "example": "9780132350884"
+          },
+          "tipoMaterial": {
+            "type": "string",
+            "example": "Libro"
+          },
+          "estadoLibro": {
+            "type": "string",
+            "example": "ACTIVO"
+          }
         }
       },
       "CrearLibroRequest": {
         "type": "object",
-        "required": ["rfidTag", "titulo", "autor"],
         "properties": {
-          "rfidTag": { "type": "string", "example": "LIB001" },
-          "titulo": { "type": "string", "example": "Clean Code" },
-          "autor": { "type": "string", "example": "Robert C. Martin" },
-          "editorial": { "type": "string", "example": "Prentice Hall" },
-          "tipoMaterial": { "type": "string", "example": "LIBRO" },
-          "clasificacion": { "type": "string", "example": "005.1" },
-          "ejemplaresTotales": { "type": "integer", "example": 10 }
+          "titulo": {
+            "type": "string",
+            "example": "Clean Code"
+          },
+          "autor": {
+            "type": "string",
+            "example": "Robert C. Martin"
+          },
+          "isbn": {
+            "type": "string",
+            "example": "9780132350884"
+          },
+          "tipoMaterial": {
+            "type": "string",
+            "example": "Libro"
+          }
         }
       },
       "Prestamo": {
         "type": "object",
         "properties": {
-          "id": { "type": "integer", "example": 2 },
-          "idPrestamo": { "type": "string", "example": "P002" },
-          "usuarioId": { "type": "integer", "example": 2 },
-          "codigoUsuario": { "type": "string", "example": "U001" },
-          "materialId": { "type": "integer", "example": 3 },
-          "rfidTagLibro": { "type": "string", "example": "RFID-LIB103" },
-          "personalBiblioteca": { "type": "string", "example": "admin" },
-          "fechaPrestamo": { "type": "string", "example": "2026-12-14T14:18:13.524Z" },
-          "fechaLimite": { "type": "string", "example": "2026-12-28T18:13:52.496Z" },
-          "tipoPrestamo": { "type": "string", "enum": ["SALA", "DOMICILIO"], "example": "DOMICILIO" },
-          "condicionesInicio": { "type": "string", "enum": ["EXCELENTE", "BUENO", "CON_DETALLES", "DANADO"], "example": "BUENO" },
-          "estadoPrestamo": { "type": "string", "enum": ["ACTIVO", "DEVUELTO", "VENCIDO"], "example": "ACTIVO" },
-          "renovacion": { "type": "integer", "example": 1 }
+          "id": {
+            "type": "integer",
+            "example": 11
+          },
+          "codigoUsuario": {
+            "type": "string",
+            "example": "U001"
+          },
+          "estadoPrestamo": {
+            "type": "string",
+            "example": "ACTIVO"
+          },
+          "fechaLimite": {
+            "type": "string",
+            "example": "2027-01-10T00:00:00.000Z"
+          }
         }
       },
       "CrearPrestamoRequest": {
         "type": "object",
-        "required": ["codigoUsuario", "materialId"],
         "properties": {
-          "codigoUsuario": { "type": "string", "example": "U001" },
-          "materialId": { "type": "string", "example": "LIB101" }
+          "codigoUsuario": {
+            "type": "string",
+            "example": "U001"
+          },
+          "materialId": {
+            "type": "integer",
+            "example": 1
+          }
         }
       },
       "Devolucion": {
         "type": "object",
         "properties": {
-          "id": { "type": "integer", "example": 1 },
-          "idDevolucion": { "type": "string", "example": "DEV1797355466687" },
-          "prestamoId": { "type": "integer", "example": 1 },
-          "codigoUsuario": { "type": "string", "example": "U001" },
-          "fechaDevolucion": { "type": "string", "example": "2026-12-15T17:24:26.687Z" },
-          "condicionesFin": { "type": "string", "enum": ["EXCELENTE", "BUENO", "CON_DETALLES", "DANADO"], "example": "BUENO" },
-          "danio": { "type": "string", "example": "Sin dano" },
-          "diasRetraso": { "type": "integer", "example": 0 },
-          "nombreResponsable": { "type": "string", "example": null }
+          "id": {
+            "type": "integer",
+            "example": 1
+          },
+          "prestamoId": {
+            "type": "integer",
+            "example": 9
+          },
+          "diasRetraso": {
+            "type": "integer",
+            "example": 2
+          },
+          "danio": {
+            "type": "string",
+            "example": "Sin dano"
+          }
         }
       },
       "CrearDevolucionRequest": {
         "type": "object",
-        "required": ["idPrestamo"],
         "properties": {
-          "idPrestamo": { "type": "string", "example": "P001" },
-          "condicionesFin": { "type": "string", "enum": ["EXCELENTE", "BUENO", "CON_DETALLES", "DANADO"], "example": "BUENO" },
-          "danio": { "type": "string", "example": "Sin dano" }
+          "idPrestamo": {
+            "type": "string",
+            "example": "9"
+          },
+          "condicionesFin": {
+            "type": "string",
+            "example": "BUENO"
+          },
+          "danio": {
+            "type": "string",
+            "example": "Sin dano"
+          }
         }
       },
       "RenovarPrestamoRequest": {
         "type": "object",
-        "required": ["idPrestamo"],
         "properties": {
-          "idPrestamo": { "type": "string", "example": "P002" }
+          "idPrestamo": {
+            "type": "string",
+            "example": "11"
+          }
         }
       },
       "Adeudo": {
         "type": "object",
         "properties": {
-          "id": { "type": "integer", "example": 1 },
-          "idAdeudo": { "type": "string", "example": "ADE1797357221325" },
-          "prestamoId": { "type": "integer", "example": 4 },
-          "usuarioId": { "type": "integer", "example": 2 },
-          "codigoUsuario": { "type": "string", "example": "U001" },
-          "carreraArea": { "type": "string", "example": "SISTEMAS" },
-          "diasAtraso": { "type": "integer", "example": 5 },
-          "sanciones": { "type": "string", "example": "MULTA POR RETRASO" },
-          "estadoAdeudo": { "type": "string", "enum": ["ACTIVO", "LIQUIDADO"], "example": "ACTIVO" },
-          "semaforoAlerta": { "type": "string", "enum": ["VERDE", "AMARILLO", "ROJO"], "example": "ROJO" },
-          "fechaVencimiento": { "type": "string", "example": "2026-12-10T18:16:46.166Z" },
-          "fechaSancion": { "type": "string", "example": "2026-12-15T17:53:41.343Z" },
-          "fechaLiquidacion": { "type": "string", "example": null },
-          "personalBiblioteca": { "type": "string", "example": null },
-          "liquidado": { "type": "boolean", "example": false }
+          "id": {
+            "type": "integer",
+            "example": 1
+          },
+          "codigoUsuario": {
+            "type": "string",
+            "example": "U001"
+          },
+          "diasAtraso": {
+            "type": "integer",
+            "example": 2
+          },
+          "estadoAdeudo": {
+            "type": "string",
+            "example": "ACTIVO"
+          },
+          "semaforoAlerta": {
+            "type": "string",
+            "example": "AMARILLO"
+          }
         }
       },
       "CrearAdeudoRequest": {
         "type": "object",
-        "required": ["idPrestamo"],
         "properties": {
-          "idPrestamo": { "type": "string", "example": "P004" },
-          "sanciones": { "type": "string", "example": "MULTA POR RETRASO" }
+          "idPrestamo": {
+            "type": "string",
+            "example": "9"
+          },
+          "sanciones": {
+            "type": "string",
+            "example": "MULTA POR RETRASO"
+          }
         }
       },
       "LiquidarAdeudoRequest": {
         "type": "object",
-        "required": ["idAdeudo"],
         "properties": {
-          "idAdeudo": { "type": "string", "example": "ADE1797357221325" }
+          "idAdeudo": {
+            "type": "string",
+            "example": "1"
+          }
         }
       },
       "ReporteGeneral": {
         "type": "object",
         "properties": {
-          "ok": { "type": "boolean", "example": true },
-          "tipo": { "type": "string", "example": "general" },
+          "ok": {
+            "type": "boolean",
+            "example": true
+          },
+          "tipo": {
+            "type": "string",
+            "example": "general"
+          },
           "resumen": {
             "type": "object",
-            "properties": {
-              "totalPrestamos": { "type": "integer", "example": 4 },
-              "prestamosActivos": { "type": "integer", "example": 3 },
-              "prestamosDevueltos": { "type": "integer", "example": 1 },
-              "prestamosVencidos": { "type": "integer", "example": 0 },
-              "totalAdeudos": { "type": "integer", "example": 1 },
-              "adeudosActivos": { "type": "integer", "example": 0 },
-              "adeudosLiquidados": { "type": "integer", "example": 1 },
-              "semaforoVerde": { "type": "integer", "example": 1 },
-              "semaforoAmarillo": { "type": "integer", "example": 0 },
-              "semaforoRojo": { "type": "integer", "example": 0 },
-              "totalAccesos": { "type": "integer", "example": 1 },
-              "totalDevoluciones": { "type": "integer", "example": 1 },
-              "devolucionesConRetraso": { "type": "integer", "example": 0 }
-            }
+            "example": {}
           }
         }
       },
       "Solicitud": {
         "type": "object",
         "properties": {
-          "id": { "type": "integer", "example": 1 },
-          "idSolicitud": { "type": "string", "example": "SOL1797370962993" },
-          "codigoUsuario": { "type": "string", "example": "U001" },
-          "personalBiblioteca": { "type": "string", "example": "MARCO" },
-          "titulo": { "type": "string", "example": "Clean Code" },
-          "autor": { "type": "string", "example": "Robert C. Martin" },
-          "carreraArea": { "type": "string", "example": "SISTEMAS" },
-          "motivo": { "type": "string", "example": "No esta en catalogo" },
-          "fechaPrestamo": { "type": "string", "example": "2026-12-15T21:42:43.007Z" },
-          "fechaActualizacion": { "type": "string", "example": null },
-          "estadoSolicitud": { "type": "string", "enum": ["PENDIENTE", "EN_TRAMITE", "APROBADA", "RECHAZADA"], "example": "PENDIENTE" },
-          "observacion": { "type": "string", "example": "Para proyecto de residencia" }
+          "id": {
+            "type": "integer",
+            "example": 1
+          },
+          "titulo": {
+            "type": "string",
+            "example": "Clean Code"
+          },
+          "estadoSolicitud": {
+            "type": "string",
+            "example": "PENDIENTE"
+          }
         }
       },
       "CrearSolicitudRequest": {
         "type": "object",
-        "required": ["titulo"],
         "properties": {
-          "codigoUsuario": { "type": "string", "example": "U001" },
-          "personalBiblioteca": { "type": "string", "example": "MARCO" },
-          "titulo": { "type": "string", "example": "Clean Code" },
-          "autor": { "type": "string", "example": "Robert C. Martin" },
-          "carreraArea": { "type": "string", "example": "SISTEMAS" },
-          "motivo": { "type": "string", "example": "No esta en catalogo" },
-          "observacion": { "type": "string", "example": "Para proyecto de residencia" }
+          "codigoUsuario": {
+            "type": "string",
+            "example": "U001"
+          },
+          "titulo": {
+            "type": "string",
+            "example": "Clean Code"
+          },
+          "autor": {
+            "type": "string",
+            "example": "Robert C. Martin"
+          },
+          "motivo": {
+            "type": "string",
+            "example": "No esta en catalogo"
+          }
         }
       },
       "ActualizarEstadoSolicitudRequest": {
         "type": "object",
-        "required": ["estadoSolicitud"],
         "properties": {
-          "estadoSolicitud": { "type": "string", "enum": ["PENDIENTE", "EN_TRAMITE", "APROBADA", "RECHAZADA"], "example": "APROBADA" },
-          "observacion": { "type": "string", "example": "Aprobada para compra" }
+          "estadoSolicitud": {
+            "type": "string",
+            "example": "APROBADA"
+          },
+          "observacion": {
+            "type": "string",
+            "example": "Aprobada para compra"
+          }
+        }
+      },
+      "Donacion": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 1
+          },
+          "nombreLibro": {
+            "type": "string",
+            "example": "El hobbit"
+          },
+          "cantidadRecibida": {
+            "type": "integer",
+            "example": 2
+          },
+          "alumnoPersona1": {
+            "type": "string",
+            "example": "Marco Prueba López"
+          },
+          "carreraDonante": {
+            "type": "string",
+            "example": "Ingeniería en Sistemas"
+          },
+          "codigosEjemplares": {
+            "type": "array",
+            "example": [
+              "DON-000001",
+              "DON-000002"
+            ]
+          }
+        }
+      },
+      "CrearDonacionRequest": {
+        "type": "object",
+        "properties": {
+          "nombreLibro": {
+            "type": "string",
+            "example": "El hobbit"
+          },
+          "cantidadRecibida": {
+            "type": "integer",
+            "example": 2
+          },
+          "alumnoPersona1": {
+            "type": "string",
+            "example": "Marco Prueba López"
+          }
+        }
+      },
+      "InventarioMaterial": {
+        "type": "object",
+        "properties": {
+          "idMaterial": {
+            "type": "integer",
+            "example": 1
+          },
+          "titulo": {
+            "type": "string",
+            "example": "El hobbit"
+          },
+          "existencias": {
+            "type": "integer",
+            "example": 2
+          },
+          "disponibles": {
+            "type": "integer",
+            "example": 2
+          }
+        }
+      },
+      "MovimientoInventarioRequest": {
+        "type": "object",
+        "properties": {
+          "idMaterial": {
+            "type": "integer",
+            "example": 1
+          },
+          "tipoMovimiento": {
+            "type": "string",
+            "example": "Alta"
+          },
+          "cantidad": {
+            "type": "integer",
+            "example": 3
+          },
+          "motivo": {
+            "type": "string",
+            "example": "Prueba de alta de inventario"
+          },
+          "responsable": {
+            "type": "string",
+            "example": "Administrador"
+          }
+        }
+      },
+      "Actividad": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 1
+          },
+          "matricula": {
+            "type": "string",
+            "example": "U001"
+          },
+          "nombreCompleto": {
+            "type": "string",
+            "example": "Marco Prueba López"
+          },
+          "tipoActividad": {
+            "type": "string",
+            "example": "Consulta de material"
+          },
+          "material": {
+            "type": "string",
+            "example": "Clean Code"
+          }
+        }
+      },
+      "CrearActividadRequest": {
+        "type": "object",
+        "properties": {
+          "usuarioId": {
+            "type": "integer",
+            "example": 1
+          },
+          "tipoActividad": {
+            "type": "string",
+            "example": "Consulta de material"
+          },
+          "descripcion": {
+            "type": "string",
+            "example": "Consulto material en sala"
+          },
+          "material": {
+            "type": "string",
+            "example": "Clean Code"
+          }
+        }
+      },
+      "DashboardResumen": {
+        "type": "object",
+        "properties": {
+          "titulosBibliograficos": {
+            "type": "integer",
+            "example": 4
+          },
+          "ejemplaresDisponibles": {
+            "type": "integer",
+            "example": 5
+          },
+          "prestamosActivos": {
+            "type": "integer",
+            "example": 1
+          },
+          "usuariosRegistrados": {
+            "type": "integer",
+            "example": 3
+          },
+          "accesosHoy": {
+            "type": "integer",
+            "example": 1
+          }
+        }
+      },
+      "CrearCuentaRequest": {
+        "type": "object",
+        "properties": {
+          "login": {
+            "type": "string",
+            "example": "personal1"
+          },
+          "nombre": {
+            "type": "string",
+            "example": "Personal Biblioteca"
+          },
+          "rol": {
+            "type": "string",
+            "example": "TECNICO"
+          },
+          "contrasena": {
+            "type": "string",
+            "example": "Personal123*"
+          }
+        }
+      },
+      "CambiarEstadoCuentaRequest": {
+        "type": "object",
+        "properties": {
+          "estado": {
+            "type": "string",
+            "example": "ACTIVO"
+          }
+        }
+      },
+      "RestablecerContrasenaRequest": {
+        "type": "object",
+        "properties": {
+          "contrasena": {
+            "type": "string",
+            "example": "Personal123*"
+          }
+        }
+      },
+      "ActualizarPermisosRequest": {
+        "type": "object",
+        "properties": {
+          "permisos": {
+            "type": "object",
+            "example": {
+              "Panel principal": true
+            }
+          }
         }
       }
     }
@@ -292,493 +685,1994 @@
     "/api/v1/autenticacion/login": {
       "post": {
         "summary": "Iniciar sesión administrativa o técnica",
-        "tags": ["Autenticación"],
+        "tags": [
+          "Autenticación"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Datos invalidos"
+          },
+          "401": {
+            "description": "Token no proporcionado o invalido"
+          },
+          "403": {
+            "description": "Rol no autorizado"
+          },
+          "404": {
+            "description": "No encontrado"
+          },
+          "409": {
+            "description": "Conflicto"
+          }
+        },
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
-              "schema": { "$ref": "#/components/schemas/LoginRequest" }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Autenticación exitosa con token JWT",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/LoginResponse" }
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
               }
             }
-          },
-          "400": { "description": "Datos incompletos" },
-          "401": { "description": "Credenciales inválidas" },
-          "403": { "description": "Cuenta suspendida o dada de baja" },
-          "404": { "description": "Cuenta no encontrada" },
-          "429": { "description": "Demasiados intentos. Intenta en 15 minutos" }
+          }
         }
       }
     },
     "/api/v1/autenticacion/perfil": {
       "get": {
         "summary": "Obtener datos del usuario autenticado desde el JWT",
-        "tags": ["Autenticación"],
-        "security": [{ "bearerAuth": [] }],
+        "tags": [
+          "Autenticación"
+        ],
         "responses": {
-          "200": { "description": "Datos del token válido" },
-          "401": { "description": "Token faltante o inválido" },
-          "404": { "description": "Cuenta no encontrada" }
-        }
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Datos invalidos"
+          },
+          "401": {
+            "description": "Token no proporcionado o invalido"
+          },
+          "403": {
+            "description": "Rol no autorizado"
+          },
+          "404": {
+            "description": "No encontrado"
+          },
+          "409": {
+            "description": "Conflicto"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       }
     },
     "/api/v1/acceso": {
       "post": {
         "summary": "Registrar entrada o salida por RFID",
-        "description": "Si el usuario tiene un acceso abierto (fechaSalida null) registra la SALIDA y calcula tiempoEstancia en minutos. Si no tiene acceso abierto, registra la ENTRADA.",
-        "tags": ["Acceso / Bitácora"],
-        "security": [{ "bearerAuth": [] }],
+        "tags": [
+          "Acceso / Bitácora"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Datos invalidos"
+          },
+          "401": {
+            "description": "Token no proporcionado o invalido"
+          },
+          "403": {
+            "description": "Rol no autorizado"
+          },
+          "404": {
+            "description": "No encontrado"
+          },
+          "409": {
+            "description": "Conflicto"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
-              "schema": { "$ref": "#/components/schemas/AccesoRequest" }
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
             }
           }
-        },
-        "responses": {
-          "200": { "description": "Salida registrada exitosamente" },
-          "201": { "description": "Entrada registrada exitosamente" },
-          "400": { "description": "Se requiere rfidTag, codigoUsuario o idTemporal" },
-          "401": { "description": "Token no proporcionado o inválido" },
-          "403": { "description": "Usuario suspendido o dado de baja" },
-          "404": { "description": "Usuario no encontrado" }
         }
       },
       "get": {
         "summary": "Consultar bitácora de accesos con filtros",
-        "tags": ["Acceso / Bitácora"],
-        "security": [{ "bearerAuth": [] }],
-        "parameters": [
-          { "name": "codigoUsuario", "in": "query", "schema": { "type": "string" } },
-          { "name": "rfidTag", "in": "query", "schema": { "type": "string" } },
-          { "name": "tipoUsuario", "in": "query", "schema": { "type": "string", "enum": ["ALUMNO", "DOCENTE", "PERSONAL", "VISITANTE"] } },
-          { "name": "fechaInicio", "in": "query", "schema": { "type": "string", "example": "2026-12-13" } },
-          { "name": "fechaFin", "in": "query", "schema": { "type": "string", "example": "2026-12-13" } }
+        "tags": [
+          "Acceso / Bitácora"
         ],
         "responses": {
-          "200": { "description": "Lista de bitácora de accesos" },
-          "401": { "description": "Token no proporcionado o inválido" }
-        }
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Datos invalidos"
+          },
+          "401": {
+            "description": "Token no proporcionado o invalido"
+          },
+          "403": {
+            "description": "Rol no autorizado"
+          },
+          "404": {
+            "description": "No encontrado"
+          },
+          "409": {
+            "description": "Conflicto"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       }
     },
     "/api/v1/usuarios": {
       "get": {
         "summary": "Consultar usuarios con filtros",
-        "tags": ["Usuarios"],
-        "security": [{ "bearerAuth": [] }],
-        "parameters": [
-          { "name": "codigoUsuario", "in": "query", "schema": { "type": "string" } },
-          { "name": "tipoUsuario", "in": "query", "schema": { "type": "string", "enum": ["ALUMNO", "DOCENTE", "PERSONAL", "VISITANTE"] } },
-          { "name": "estadoUsuario", "in": "query", "schema": { "type": "string", "enum": ["ACTIVO", "SUSPENDIDO", "BAJA", "INSCRITO"] } },
-          { "name": "carreraArea", "in": "query", "schema": { "type": "string" } }
+        "tags": [
+          "Usuarios"
         ],
         "responses": {
-          "200": { "description": "Lista de usuarios" },
-          "401": { "description": "Token no proporcionado o inválido" }
-        }
-      }
-    },
-    "/api/v1/usuarios/{codigoUsuario}": {
-      "put": {
-        "summary": "Actualizar datos de un usuario",
-        "tags": ["Usuarios"],
-        "security": [{ "bearerAuth": [] }],
-        "parameters": [
-          { "name": "codigoUsuario", "in": "path", "required": true, "schema": { "type": "string", "example": "2024001" } }
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Datos invalidos"
+          },
+          "401": {
+            "description": "Token no proporcionado o invalido"
+          },
+          "403": {
+            "description": "Rol no autorizado"
+          },
+          "404": {
+            "description": "No encontrado"
+          },
+          "409": {
+            "description": "Conflicto"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "post": {
+        "summary": "Crear usuario",
+        "tags": [
+          "Usuarios"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Datos invalidos"
+          },
+          "401": {
+            "description": "Token no proporcionado o invalido"
+          },
+          "403": {
+            "description": "Rol no autorizado"
+          },
+          "404": {
+            "description": "No encontrado"
+          },
+          "409": {
+            "description": "Conflicto"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
         ],
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
-              "schema": { "$ref": "#/components/schemas/ActualizarUsuarioRequest" }
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
             }
           }
-        },
+        }
+      }
+    },
+    "/api/v1/usuarios/historial": {
+      "get": {
+        "summary": "Consultar historial de usuarios",
+        "tags": [
+          "Usuarios"
+        ],
         "responses": {
-          "200": { "description": "Usuario actualizado exitosamente" },
-          "400": { "description": "El nombre no puede estar vacío" },
-          "401": { "description": "Token no proporcionado o inválido" },
-          "404": { "description": "Usuario no encontrado" }
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Datos invalidos"
+          },
+          "401": {
+            "description": "Token no proporcionado o invalido"
+          },
+          "403": {
+            "description": "Rol no autorizado"
+          },
+          "404": {
+            "description": "No encontrado"
+          },
+          "409": {
+            "description": "Conflicto"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/usuarios/{codigoUsuario}": {
+      "put": {
+        "summary": "Actualizar datos de un usuario",
+        "tags": [
+          "Usuarios"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Datos invalidos"
+          },
+          "401": {
+            "description": "Token no proporcionado o invalido"
+          },
+          "403": {
+            "description": "Rol no autorizado"
+          },
+          "404": {
+            "description": "No encontrado"
+          },
+          "409": {
+            "description": "Conflicto"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "codigoUsuario",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
         }
       }
     },
     "/api/v1/usuarios/{codigoUsuario}/estado": {
       "patch": {
         "summary": "Cambiar solo el estado de un usuario",
-        "tags": ["Usuarios"],
-        "security": [{ "bearerAuth": [] }],
+        "tags": [
+          "Usuarios"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Datos invalidos"
+          },
+          "401": {
+            "description": "Token no proporcionado o invalido"
+          },
+          "403": {
+            "description": "Rol no autorizado"
+          },
+          "404": {
+            "description": "No encontrado"
+          },
+          "409": {
+            "description": "Conflicto"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "parameters": [
-          { "name": "codigoUsuario", "in": "path", "required": true, "schema": { "type": "string", "example": "2024001" } }
+          {
+            "name": "codigoUsuario",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
         ],
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
-              "schema": { "$ref": "#/components/schemas/CambiarEstadoRequest" }
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
             }
           }
-        },
-        "responses": {
-          "200": { "description": "Estado del usuario actualizado exitosamente" },
-          "400": { "description": "El campo estadoUsuario es obligatorio" },
-          "401": { "description": "Token no proporcionado o inválido" },
-          "404": { "description": "Usuario no encontrado" }
         }
+      }
+    },
+    "/api/v1/libros/historial": {
+      "get": {
+        "summary": "Obtener historial del catálogo",
+        "tags": [
+          "Libros"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Datos invalidos"
+          },
+          "401": {
+            "description": "Token no proporcionado o invalido"
+          },
+          "403": {
+            "description": "Rol no autorizado"
+          },
+          "404": {
+            "description": "No encontrado"
+          },
+          "409": {
+            "description": "Conflicto"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       }
     },
     "/api/v1/libros": {
       "post": {
-        "summary": "Registrar un libro en la base de datos",
-        "tags": ["Libros"],
-        "security": [{ "bearerAuth": [] }],
+        "summary": "Registrar un libro",
+        "tags": [
+          "Libros"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Datos invalidos"
+          },
+          "401": {
+            "description": "Token no proporcionado o invalido"
+          },
+          "403": {
+            "description": "Rol no autorizado"
+          },
+          "404": {
+            "description": "No encontrado"
+          },
+          "409": {
+            "description": "Conflicto"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
-              "schema": { "$ref": "#/components/schemas/CrearLibroRequest" }
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
             }
           }
-        },
-        "responses": {
-          "201": { "description": "Libro creado exitosamente" },
-          "400": { "description": "Campos obligatorios o vacios" },
-          "401": { "description": "Token no proporcionado o invalido" },
-          "409": { "description": "RFID duplicado o libro ya existe" }
         }
       },
       "get": {
         "summary": "Buscar libros por filtros",
-        "tags": ["Libros"],
-        "security": [{ "bearerAuth": [] }],
-        "parameters": [
-          { "name": "titulo", "in": "query", "schema": { "type": "string" } },
-          { "name": "autor", "in": "query", "schema": { "type": "string" } },
-          { "name": "editorial", "in": "query", "schema": { "type": "string" } },
-          { "name": "tipoMaterial", "in": "query", "schema": { "type": "string" } },
-          { "name": "estadoLibro", "in": "query", "schema": { "type": "string" } }
+        "tags": [
+          "Libros"
         ],
         "responses": {
-          "200": { "description": "Lista de libros" },
-          "401": { "description": "Token no proporcionado o invalido" }
-        }
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Datos invalidos"
+          },
+          "401": {
+            "description": "Token no proporcionado o invalido"
+          },
+          "403": {
+            "description": "Rol no autorizado"
+          },
+          "404": {
+            "description": "No encontrado"
+          },
+          "409": {
+            "description": "Conflicto"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       }
     },
     "/api/v1/libros/{id}": {
       "put": {
         "summary": "Modificar un libro",
-        "tags": ["Libros"],
-        "security": [{ "bearerAuth": [] }],
+        "tags": [
+          "Libros"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Datos invalidos"
+          },
+          "401": {
+            "description": "Token no proporcionado o invalido"
+          },
+          "403": {
+            "description": "Rol no autorizado"
+          },
+          "404": {
+            "description": "No encontrado"
+          },
+          "409": {
+            "description": "Conflicto"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "parameters": [
-          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer", "example": 1 } }
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
         ],
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
-              "schema": { "$ref": "#/components/schemas/CrearLibroRequest" }
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
             }
           }
-        },
-        "responses": {
-          "200": { "description": "Libro actualizado exitosamente" },
-          "400": { "description": "Titulo vacio o RFID en prestamo" },
-          "401": { "description": "Token no proporcionado o invalido" },
-          "404": { "description": "Libro no encontrado" },
-          "409": { "description": "RFID duplicado" }
         }
       },
       "delete": {
-        "summary": "Dar de baja un libro (baja logica a INACTIVO)",
-        "tags": ["Libros"],
-        "security": [{ "bearerAuth": [] }],
-        "parameters": [
-          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer", "example": 1 } }
+        "summary": "Dar de baja un libro",
+        "tags": [
+          "Libros"
         ],
         "responses": {
-          "200": { "description": "Libro dado de baja exitosamente" },
-          "400": { "description": "No se puede dar de baja un libro en prestamo" },
-          "401": { "description": "Token no proporcionado o invalido" },
-          "404": { "description": "Libro no encontrado" }
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Datos invalidos"
+          },
+          "401": {
+            "description": "Token no proporcionado o invalido"
+          },
+          "403": {
+            "description": "Rol no autorizado"
+          },
+          "404": {
+            "description": "No encontrado"
+          },
+          "409": {
+            "description": "Conflicto"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/libros/{id}/estado": {
+      "patch": {
+        "summary": "Cambiar estado de un libro",
+        "tags": [
+          "Libros"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Datos invalidos"
+          },
+          "401": {
+            "description": "Token no proporcionado o invalido"
+          },
+          "403": {
+            "description": "Rol no autorizado"
+          },
+          "404": {
+            "description": "No encontrado"
+          },
+          "409": {
+            "description": "Conflicto"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
         }
+      }
+    },
+    "/api/v1/libros/{id}/desactivar": {
+      "patch": {
+        "summary": "Desactivar un libro",
+        "tags": [
+          "Libros"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Datos invalidos"
+          },
+          "401": {
+            "description": "Token no proporcionado o invalido"
+          },
+          "403": {
+            "description": "Rol no autorizado"
+          },
+          "404": {
+            "description": "No encontrado"
+          },
+          "409": {
+            "description": "Conflicto"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/libros/{id}/reactivar": {
+      "patch": {
+        "summary": "Reactivar un libro",
+        "tags": [
+          "Libros"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Datos invalidos"
+          },
+          "401": {
+            "description": "Token no proporcionado o invalido"
+          },
+          "403": {
+            "description": "Rol no autorizado"
+          },
+          "404": {
+            "description": "No encontrado"
+          },
+          "409": {
+            "description": "Conflicto"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
       }
     },
     "/api/v1/prestamos": {
       "post": {
-        "summary": "Crear un prestamo de libro",
-        "tags": ["Prestamos"],
-        "security": [{ "bearerAuth": [] }],
+        "summary": "Crear un préstamo",
+        "tags": [
+          "Prestamos"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Datos invalidos"
+          },
+          "401": {
+            "description": "Token no proporcionado o invalido"
+          },
+          "403": {
+            "description": "Rol no autorizado"
+          },
+          "404": {
+            "description": "No encontrado"
+          },
+          "409": {
+            "description": "Conflicto"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
-              "schema": { "$ref": "#/components/schemas/CrearPrestamoRequest" }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "Prestamo creado exitosamente",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/Prestamo" }
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
               }
             }
-          },
-          "400": { "description": "Campos obligatorios o vacios" },
-          "401": { "description": "Token no proporcionado o invalido" },
-          "404": { "description": "Usuario o libro no encontrado" },
-          "409": { "description": "Usuario ya tiene 4 prestamos activos o libro no disponible" }
+          }
         }
       },
       "get": {
-        "summary": "Consultar prestamos activos con filtros",
-        "tags": ["Prestamos"],
-        "security": [{ "bearerAuth": [] }],
-        "parameters": [
-          { "name": "codigoUsuario", "in": "query", "schema": { "type": "string", "example": "U001" } }
+        "summary": "Consultar préstamos con filtros",
+        "tags": [
+          "Prestamos"
         ],
         "responses": {
-          "200": { "description": "Lista de prestamos activos" },
-          "401": { "description": "Token no proporcionado o invalido" }
-        }
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Datos invalidos"
+          },
+          "401": {
+            "description": "Token no proporcionado o invalido"
+          },
+          "403": {
+            "description": "Rol no autorizado"
+          },
+          "404": {
+            "description": "No encontrado"
+          },
+          "409": {
+            "description": "Conflicto"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       }
     },
-    "/api/v1/devoluciones": {
-      "post": {
-        "summary": "Registrar devolucion de un prestamo",
-        "tags": ["Devoluciones"],
-        "security": [{ "bearerAuth": [] }],
+    "/api/v1/prestamos/{id}": {
+      "put": {
+        "summary": "Actualizar un préstamo",
+        "tags": [
+          "Prestamos"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Datos invalidos"
+          },
+          "401": {
+            "description": "Token no proporcionado o invalido"
+          },
+          "403": {
+            "description": "Rol no autorizado"
+          },
+          "404": {
+            "description": "No encontrado"
+          },
+          "409": {
+            "description": "Conflicto"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
-              "schema": { "$ref": "#/components/schemas/CrearDevolucionRequest" }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "Devolucion registrada exitosamente",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/Devolucion" }
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
               }
             }
+          }
+        }
+      }
+    },
+    "/api/v1/prestamos/{id}/devolver": {
+      "patch": {
+        "summary": "Devolver un préstamo",
+        "tags": [
+          "Prestamos"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
           },
-          "400": { "description": "El campo idPrestamo es obligatorio" },
-          "401": { "description": "Token no proporcionado o invalido" },
-          "404": { "description": "Prestamo no encontrado" },
-          "409": { "description": "El prestamo ya no esta activo" }
+          "400": {
+            "description": "Datos invalidos"
+          },
+          "401": {
+            "description": "Token no proporcionado o invalido"
+          },
+          "403": {
+            "description": "Rol no autorizado"
+          },
+          "404": {
+            "description": "No encontrado"
+          },
+          "409": {
+            "description": "Conflicto"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/prestamos/{id}/cancelar": {
+      "patch": {
+        "summary": "Cancelar un préstamo",
+        "tags": [
+          "Prestamos"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Datos invalidos"
+          },
+          "401": {
+            "description": "Token no proporcionado o invalido"
+          },
+          "403": {
+            "description": "Rol no autorizado"
+          },
+          "404": {
+            "description": "No encontrado"
+          },
+          "409": {
+            "description": "Conflicto"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/devoluciones": {
+      "get": {
+        "summary": "Consultar devoluciones",
+        "tags": [
+          "Devoluciones"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Datos invalidos"
+          },
+          "401": {
+            "description": "Token no proporcionado o invalido"
+          },
+          "403": {
+            "description": "Rol no autorizado"
+          },
+          "404": {
+            "description": "No encontrado"
+          },
+          "409": {
+            "description": "Conflicto"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "post": {
+        "summary": "Registrar devolución",
+        "tags": [
+          "Devoluciones"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Datos invalidos"
+          },
+          "401": {
+            "description": "Token no proporcionado o invalido"
+          },
+          "403": {
+            "description": "Rol no autorizado"
+          },
+          "404": {
+            "description": "No encontrado"
+          },
+          "409": {
+            "description": "Conflicto"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
         }
       }
     },
     "/api/v1/devoluciones/renovacion": {
       "put": {
-        "summary": "Renovar prestamo 7 dias",
-        "tags": ["Devoluciones"],
-        "security": [{ "bearerAuth": [] }],
+        "summary": "Renovar préstamo 7 días",
+        "tags": [
+          "Devoluciones"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Datos invalidos"
+          },
+          "401": {
+            "description": "Token no proporcionado o invalido"
+          },
+          "403": {
+            "description": "Rol no autorizado"
+          },
+          "404": {
+            "description": "No encontrado"
+          },
+          "409": {
+            "description": "Conflicto"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
-              "schema": { "$ref": "#/components/schemas/RenovarPrestamoRequest" }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Prestamo renovado exitosamente",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/Prestamo" }
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
               }
             }
-          },
-          "400": { "description": "El campo idPrestamo es obligatorio" },
-          "401": { "description": "Token no proporcionado o invalido" },
-          "404": { "description": "Prestamo no encontrado" },
-          "409": { "description": "El prestamo ya no esta activo" }
+          }
         }
       }
     },
     "/api/v1/adeudos": {
       "get": {
         "summary": "Consultar adeudos con filtros",
-        "tags": ["Adeudos"],
-        "security": [{ "bearerAuth": [] }],
-        "parameters": [
-          { "name": "codigoUsuario", "in": "query", "schema": { "type": "string", "example": "U001" } },
-          { "name": "estadoAdeudo", "in": "query", "schema": { "type": "string", "enum": ["ACTIVO", "LIQUIDADO"] } },
-          { "name": "semaforoAlerta", "in": "query", "schema": { "type": "string", "enum": ["VERDE", "AMARILLO", "ROJO"] } }
+        "tags": [
+          "Adeudos"
         ],
         "responses": {
-          "200": { "description": "Lista de adeudos" },
-          "401": { "description": "Token no proporcionado o invalido" }
-        }
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Datos invalidos"
+          },
+          "401": {
+            "description": "Token no proporcionado o invalido"
+          },
+          "403": {
+            "description": "Rol no autorizado"
+          },
+          "404": {
+            "description": "No encontrado"
+          },
+          "409": {
+            "description": "Conflicto"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       },
       "post": {
-        "summary": "Generar adeudo por prestamo vencido",
-        "tags": ["Adeudos"],
-        "security": [{ "bearerAuth": [] }],
+        "summary": "Generar adeudo por préstamo vencido",
+        "tags": [
+          "Adeudos"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Datos invalidos"
+          },
+          "401": {
+            "description": "Token no proporcionado o invalido"
+          },
+          "403": {
+            "description": "Rol no autorizado"
+          },
+          "404": {
+            "description": "No encontrado"
+          },
+          "409": {
+            "description": "Conflicto"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
-              "schema": { "$ref": "#/components/schemas/CrearAdeudoRequest" }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "Adeudo generado exitosamente",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/Adeudo" }
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
               }
             }
-          },
-          "400": { "description": "El campo idPrestamo es obligatorio" },
-          "401": { "description": "Token no proporcionado o invalido" },
-          "404": { "description": "Prestamo no encontrado" },
-          "409": { "description": "Prestamo sin retraso o adeudo duplicado" }
+          }
         }
       }
     },
     "/api/v1/adeudos/liquidar": {
       "put": {
         "summary": "Liquidar un adeudo",
-        "tags": ["Adeudos"],
-        "security": [{ "bearerAuth": [] }],
+        "tags": [
+          "Adeudos"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Datos invalidos"
+          },
+          "401": {
+            "description": "Token no proporcionado o invalido"
+          },
+          "403": {
+            "description": "Rol no autorizado"
+          },
+          "404": {
+            "description": "No encontrado"
+          },
+          "409": {
+            "description": "Conflicto"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
-              "schema": { "$ref": "#/components/schemas/LiquidarAdeudoRequest" }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Adeudo liquidado exitosamente",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/Adeudo" }
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
               }
             }
-          },
-          "400": { "description": "El campo idAdeudo es obligatorio" },
-          "401": { "description": "Token no proporcionado o invalido" },
-          "404": { "description": "Adeudo no encontrado" },
-          "409": { "description": "El adeudo ya esta liquidado" }
+          }
         }
       }
     },
     "/api/v1/reportes": {
       "get": {
         "summary": "Obtener reporte general o por tipo",
-        "tags": ["Reportes"],
-        "security": [{ "bearerAuth": [] }],
-        "parameters": [
-          { "name": "tipo", "in": "query", "schema": { "type": "string", "enum": ["general", "prestamos", "adeudos", "accesos", "devoluciones"], "example": "general" } },
-          { "name": "fechaInicio", "in": "query", "schema": { "type": "string", "example": "2026-12-01" } },
-          { "name": "fechaFin", "in": "query", "schema": { "type": "string", "example": "2026-12-31" } },
-          { "name": "codigoUsuario", "in": "query", "schema": { "type": "string", "example": "U001" } }
+        "tags": [
+          "Reportes"
         ],
         "responses": {
           "200": {
-            "description": "Reporte generado exitosamente",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/ReporteGeneral" }
-              }
-            }
+            "description": "OK"
           },
-          "401": { "description": "Token no proporcionado o invalido" },
-          "403": { "description": "Rol no autorizado" }
-        }
+          "400": {
+            "description": "Datos invalidos"
+          },
+          "401": {
+            "description": "Token no proporcionado o invalido"
+          },
+          "403": {
+            "description": "Rol no autorizado"
+          },
+          "404": {
+            "description": "No encontrado"
+          },
+          "409": {
+            "description": "Conflicto"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       }
     },
     "/api/v1/solicitudes": {
       "post": {
         "summary": "Crear una solicitud de material",
-        "tags": ["Solicitudes"],
-        "security": [{ "bearerAuth": [] }],
+        "tags": [
+          "Solicitudes"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Datos invalidos"
+          },
+          "401": {
+            "description": "Token no proporcionado o invalido"
+          },
+          "403": {
+            "description": "Rol no autorizado"
+          },
+          "404": {
+            "description": "No encontrado"
+          },
+          "409": {
+            "description": "Conflicto"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
-              "schema": { "$ref": "#/components/schemas/CrearSolicitudRequest" }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "Solicitud creada exitosamente",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/Solicitud" }
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
               }
             }
-          },
-          "400": { "description": "El campo titulo es obligatorio" },
-          "401": { "description": "Token no proporcionado o invalido" }
+          }
         }
       },
       "get": {
         "summary": "Listar solicitudes con filtros",
-        "tags": ["Solicitudes"],
-        "security": [{ "bearerAuth": [] }],
-        "parameters": [
-          { "name": "codigoUsuario", "in": "query", "schema": { "type": "string", "example": "U001" } },
-          { "name": "estadoSolicitud", "in": "query", "schema": { "type": "string", "enum": ["PENDIENTE", "EN_TRAMITE", "APROBADA", "RECHAZADA"] } },
-          { "name": "carreraArea", "in": "query", "schema": { "type": "string", "example": "SISTEMAS" } },
-          { "name": "titulo", "in": "query", "schema": { "type": "string", "example": "Clean Code" } }
+        "tags": [
+          "Solicitudes"
         ],
         "responses": {
-          "200": { "description": "Lista de solicitudes" },
-          "401": { "description": "Token no proporcionado o invalido" }
-        }
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Datos invalidos"
+          },
+          "401": {
+            "description": "Token no proporcionado o invalido"
+          },
+          "403": {
+            "description": "Rol no autorizado"
+          },
+          "404": {
+            "description": "No encontrado"
+          },
+          "409": {
+            "description": "Conflicto"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       }
     },
     "/api/v1/solicitudes/{idSolicitud}/estado": {
       "patch": {
         "summary": "Cambiar estado de una solicitud",
-        "tags": ["Solicitudes"],
-        "security": [{ "bearerAuth": [] }],
+        "tags": [
+          "Solicitudes"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Datos invalidos"
+          },
+          "401": {
+            "description": "Token no proporcionado o invalido"
+          },
+          "403": {
+            "description": "Rol no autorizado"
+          },
+          "404": {
+            "description": "No encontrado"
+          },
+          "409": {
+            "description": "Conflicto"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "parameters": [
-          { "name": "idSolicitud", "in": "path", "required": true, "schema": { "type": "string", "example": "SOL1797370962993" } }
+          {
+            "name": "idSolicitud",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
         ],
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
-              "schema": { "$ref": "#/components/schemas/ActualizarEstadoSolicitudRequest" }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Estado de solicitud actualizado exitosamente",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/Solicitud" }
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
               }
             }
+          }
+        }
+      }
+    },
+    "/api/v1/donaciones": {
+      "get": {
+        "summary": "Consultar donaciones",
+        "tags": [
+          "Donaciones"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
           },
-          "400": { "description": "Estado de solicitud no valido" },
-          "401": { "description": "Token no proporcionado o invalido" },
-          "404": { "description": "Solicitud no encontrada" }
+          "400": {
+            "description": "Datos invalidos"
+          },
+          "401": {
+            "description": "Token no proporcionado o invalido"
+          },
+          "403": {
+            "description": "Rol no autorizado"
+          },
+          "404": {
+            "description": "No encontrado"
+          },
+          "409": {
+            "description": "Conflicto"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "post": {
+        "summary": "Registrar donación",
+        "tags": [
+          "Donaciones"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Datos invalidos"
+          },
+          "401": {
+            "description": "Token no proporcionado o invalido"
+          },
+          "403": {
+            "description": "Rol no autorizado"
+          },
+          "404": {
+            "description": "No encontrado"
+          },
+          "409": {
+            "description": "Conflicto"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/donaciones/{id}": {
+      "put": {
+        "summary": "Actualizar donación",
+        "tags": [
+          "Donaciones"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Datos invalidos"
+          },
+          "401": {
+            "description": "Token no proporcionado o invalido"
+          },
+          "403": {
+            "description": "Rol no autorizado"
+          },
+          "404": {
+            "description": "No encontrado"
+          },
+          "409": {
+            "description": "Conflicto"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/inventario": {
+      "get": {
+        "summary": "Obtener inventario",
+        "tags": [
+          "Inventario"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Datos invalidos"
+          },
+          "401": {
+            "description": "Token no proporcionado o invalido"
+          },
+          "403": {
+            "description": "Rol no autorizado"
+          },
+          "404": {
+            "description": "No encontrado"
+          },
+          "409": {
+            "description": "Conflicto"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/inventario/configuracion/{idMaterial}": {
+      "put": {
+        "summary": "Guardar configuración de inventario",
+        "tags": [
+          "Inventario"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Datos invalidos"
+          },
+          "401": {
+            "description": "Token no proporcionado o invalido"
+          },
+          "403": {
+            "description": "Rol no autorizado"
+          },
+          "404": {
+            "description": "No encontrado"
+          },
+          "409": {
+            "description": "Conflicto"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "idMaterial",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/inventario/movimientos": {
+      "post": {
+        "summary": "Registrar movimiento de inventario",
+        "tags": [
+          "Inventario"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Datos invalidos"
+          },
+          "401": {
+            "description": "Token no proporcionado o invalido"
+          },
+          "403": {
+            "description": "Rol no autorizado"
+          },
+          "404": {
+            "description": "No encontrado"
+          },
+          "409": {
+            "description": "Conflicto"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/inventario/ejemplares/{idMaterial}": {
+      "put": {
+        "summary": "Actualizar ejemplares",
+        "tags": [
+          "Inventario"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Datos invalidos"
+          },
+          "401": {
+            "description": "Token no proporcionado o invalido"
+          },
+          "403": {
+            "description": "Rol no autorizado"
+          },
+          "404": {
+            "description": "No encontrado"
+          },
+          "409": {
+            "description": "Conflicto"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "idMaterial",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/actividades": {
+      "get": {
+        "summary": "Consultar actividades realizadas",
+        "tags": [
+          "Actividades"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Datos invalidos"
+          },
+          "401": {
+            "description": "Token no proporcionado o invalido"
+          },
+          "403": {
+            "description": "Rol no autorizado"
+          },
+          "404": {
+            "description": "No encontrado"
+          },
+          "409": {
+            "description": "Conflicto"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "post": {
+        "summary": "Registrar actividad realizada",
+        "tags": [
+          "Actividades"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Datos invalidos"
+          },
+          "401": {
+            "description": "Token no proporcionado o invalido"
+          },
+          "403": {
+            "description": "Rol no autorizado"
+          },
+          "404": {
+            "description": "No encontrado"
+          },
+          "409": {
+            "description": "Conflicto"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/dashboard/resumen": {
+      "get": {
+        "summary": "Obtener resumen del panel principal",
+        "tags": [
+          "Dashboard"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Datos invalidos"
+          },
+          "401": {
+            "description": "Token no proporcionado o invalido"
+          },
+          "403": {
+            "description": "Rol no autorizado"
+          },
+          "404": {
+            "description": "No encontrado"
+          },
+          "409": {
+            "description": "Conflicto"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/cuentas": {
+      "get": {
+        "summary": "Listar cuentas administrativas",
+        "tags": [
+          "Configuración / Cuentas"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Datos invalidos"
+          },
+          "401": {
+            "description": "Token no proporcionado o invalido"
+          },
+          "403": {
+            "description": "Rol no autorizado"
+          },
+          "404": {
+            "description": "No encontrado"
+          },
+          "409": {
+            "description": "Conflicto"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "post": {
+        "summary": "Crear cuenta administrativa",
+        "tags": [
+          "Configuración / Cuentas"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Datos invalidos"
+          },
+          "401": {
+            "description": "Token no proporcionado o invalido"
+          },
+          "403": {
+            "description": "Rol no autorizado"
+          },
+          "404": {
+            "description": "No encontrado"
+          },
+          "409": {
+            "description": "Conflicto"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/cuentas/{id}/estado": {
+      "patch": {
+        "summary": "Cambiar estado de una cuenta",
+        "tags": [
+          "Configuración / Cuentas"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Datos invalidos"
+          },
+          "401": {
+            "description": "Token no proporcionado o invalido"
+          },
+          "403": {
+            "description": "Rol no autorizado"
+          },
+          "404": {
+            "description": "No encontrado"
+          },
+          "409": {
+            "description": "Conflicto"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/cuentas/{id}/contrasena": {
+      "patch": {
+        "summary": "Restablecer contraseña de una cuenta",
+        "tags": [
+          "Configuración / Cuentas"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Datos invalidos"
+          },
+          "401": {
+            "description": "Token no proporcionado o invalido"
+          },
+          "403": {
+            "description": "Rol no autorizado"
+          },
+          "404": {
+            "description": "No encontrado"
+          },
+          "409": {
+            "description": "Conflicto"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/cuentas/{id}/permisos": {
+      "put": {
+        "summary": "Actualizar permisos de una cuenta",
+        "tags": [
+          "Configuración / Cuentas"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Datos invalidos"
+          },
+          "401": {
+            "description": "Token no proporcionado o invalido"
+          },
+          "403": {
+            "description": "Rol no autorizado"
+          },
+          "404": {
+            "description": "No encontrado"
+          },
+          "409": {
+            "description": "Conflicto"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
         }
       }
     }
   }
 }
+
